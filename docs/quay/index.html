@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Thử quét tại quầy · Counterquote</title>
+<style>
+  :root { color-scheme: light; font: 17px/1.5 system-ui,sans-serif; color:#202d24; background:#f3f1e8 }
+  * { box-sizing:border-box }
+  main { width:min(100%,48rem); margin:auto; padding:clamp(1rem,4vw,2rem) }
+  h1 { font:600 clamp(2rem,6vw,3rem)/1.1 Georgia,serif; margin:.6em 0 .25em }
+  a { color:#20563a }
+  select { display:block; width:100%; padding:.65rem; font:inherit; color:inherit; background:white; border:1px solid #8c968a; border-radius:.35rem }
+  label,dt { display:block; font-weight:650; margin:.65rem 0 .25rem }
+  article { background:#fffef8; border:1px solid #d7d7c8; border-radius:.5rem; padding:clamp(.6rem,3vw,1.25rem); margin:1rem 0 }
+  img { display:block; margin:auto; width:min(100%,390px); height:auto; image-rendering:pixelated }
+  figure,dd { margin:0 } figcaption { text-align:center; margin:.5rem 0 }
+  code { overflow-wrap:anywhere; user-select:all } summary { cursor:pointer }
+</style>
+<main>
+  <a href="../">Counterquote</a>
+  <h1>Thử quét tại quầy</h1>
+  <p>Mở <strong>Buyer → Scan QR code</strong> trong ứng dụng Android và quét mã trên màn hình này. Cả ba mã đều là báo giá thử đã hết hạn.</p>
+  <label for="scenario">Chọn tình huống</label>
+  <select id="scenario">
+    <option value="original">Báo giá gốc của quán</option>
+    <option value="changed">Giá bị sửa thêm 1 đồng</option>
+    <option value="other">Cùng giá, người khác ký</option>
+  </select>
+  <article>
+    <figure data-case="original">
+      <img src="original.png" alt="Mã QR báo giá cà phê 45.000 đồng của quán">
+      <figcaption>Bản gốc · 45.000 đồng</figcaption>
+    </figure>
+    <figure data-case="changed" hidden>
+      <img src="changed.png" alt="Mã QR có giá đã bị sửa thành 45.001 đồng">
+      <figcaption>Giá tăng lên 45.001 đồng sau khi ký.</figcaption>
+    </figure>
+    <figure data-case="other" hidden>
+      <img src="other.png" alt="Mã QR báo giá 45.000 đồng do một ví thử khác ký">
+      <figcaption>Giá vẫn là 45.000 đồng. Ví ký đã đổi.</figcaption>
+    </figure>
+  </article>
+  <p><strong>Ví mẫu của quán</strong></p>
+  <code>E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t</code>
+  <p>Nhập địa chỉ này vào ô <strong>Expected merchant wallet</strong> trên điện thoại cho cả ba lần thử. Khi mua thật, hãy lấy địa chỉ từ nguồn riêng của cửa hàng mà anh chị tin cậy.</p>
+  <details>
+    <summary>Đối chiếu kết quả sau khi quét</summary>
+    <dl>
+      <dt>Bản gốc</dt><dd>Chữ ký hợp lệ, ví trùng khớp. Giá tương ứng 29.877.289 lamport theo tỷ giá mẫu ngày 11/12/2026 UTC. Báo giá đã hết hạn.</dd>
+      <dt>Sửa 1 đồng</dt><dd>Kiểm tra chữ ký thất bại vì số tiền đã đổi.</dd>
+      <dt>Người khác ký</dt><dd>Chữ ký của ví thứ hai hợp lệ, số lamport vẫn đúng, nhưng ứng dụng báo ví ký khác ví mẫu của quán.</dd>
+    </dl>
+  </details>
+  <p><a href="https://github.com/qhuynguyen0812-cyber/counterquote/blob/winter/merchant-address-check/README.md">Tải APK thử nghiệm và xem hướng dẫn</a></p>
+</main>
+<script>
+  const selector = document.getElementById('scenario');
+  const cases = document.querySelectorAll('[data-case]');
+  function showScenario() {
+    for (const item of cases) item.hidden = item.dataset.case !== selector.value;
+  }
+  selector.addEventListener('change', showScenario);
+  window.addEventListener('pageshow', showScenario);
+</script>
+</html>

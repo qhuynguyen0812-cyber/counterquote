@@ -8,6 +8,8 @@ A merchant at a counter can price an item in VND or USD and show a signed SOL qu
 
 The page bundles the [11 December 2026 UTC rate snapshot](backend/rates/2026-12-11.json). It can verify signatures from other dates, and reports when a reference for the quoted date is unavailable. After the page loads, checking a quote also works offline. The Android app below fetches the appropriate daily snapshot when connected.
 
+Open the [Vietnamese counter display](https://qhuynguyen0812-cyber.github.io/counterquote/quay/) on a second screen and scan the three test quotes with Android. Use the same reference shop address for all three. The changed price fails signature verification. The different signer passes signature verification and fails the shop-address comparison.
+
 ## Install the Winter Challenge build (1.2.0)
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/refs/heads/winter/merchant-address-check/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
