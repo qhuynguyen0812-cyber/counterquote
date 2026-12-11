@@ -1,0 +1,33 @@
+name: Publish daily SOL reference
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,1,3,6,12,18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: daily-sol-reference
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read the public source at this workflow revision
+        run: |
+          git init -q .
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - name: Publish missing dated references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for day in "$(date -u -d yesterday +%F)" "$(date -u +%F)"; do
+            path="backend/rates/$day.json"
+            if test -s "$path"; then continue; fi
+            python3 backend/rates.py "$day" > "$RUNNER_TEMP/reference.json"
+            gh api --hostname github.com --method PUT "/repos/$GITHUB_REPOSITORY/contents/$path" \
+              -f branch=main -f message="Publish SOL daily reference for $day" \
+              -f content="$(base64 -w0 "$RUNNER_TEMP/reference.json")" --silent
+          done
