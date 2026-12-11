@@ -79,7 +79,7 @@ private fun Merchant(state: WalletUiState, model: MainViewModel, host: Component
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Wallet  ${state.address.take(4)}â€¦${state.address.takeLast(4)}")
+        Text("Wallet  ${state.address.take(4)}…${state.address.takeLast(4)}")
         TextButton({ model.disconnect() }, enabled = !state.busy) { Text("Disconnect") }
     }
     OutlinedTextField(item, { item = it; model.clearDraft() }, Modifier.fillMaxWidth(), enabled = !state.busy,
@@ -125,7 +125,7 @@ private fun Buyer(state: WalletUiState, model: MainViewModel) {
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
         result.contents?.let { model.verify(it) }
     }
-    Text("Scan the merchantâ€™s quote to check its origin, price and expiry.")
+    Text("Scan the merchant’s quote to check its origin, price and expiry.")
     Button({ scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
         .setPrompt("Scan the signed Counterquote").setBeepEnabled(false).setOrientationLocked(false)) },
         enabled = !state.busy) { Text("Scan QR code") }
@@ -158,8 +158,12 @@ private fun QuoteDetails(card: QuoteCard) {
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(card.item, style = MaterialTheme.typography.titleLarge)
-            Text("${card.rate.currency} ${card.amount.toPlainString()}  Â·  ${BigDecimal.valueOf(card.lamports, 9).stripTrailingZeros().toPlainString()} SOL")
-            Text("CoinGecko daily reference Â· ${card.rate.day} UTC")
+            Text("${card.rate.currency} ${card.amount.toPlainString()}  ·  ${BigDecimal.valueOf(card.lamports, 9).stripTrailingZeros().toPlainString()} SOL")
+            Text("Daily reference · ${card.rate.day} UTC")
+            val links = LocalUriHandler.current
+            TextButton(onClick = { links.openUri("https://www.coingecko.com/en/coins/solana") }) {
+                Text("Data provided by CoinGecko")
+            }
             Text("1 SOL = ${card.rate.price.toPlainString()} ${card.rate.currency}")
             Text("Expires ${time.format(Instant.ofEpochSecond(card.expiresAt))} UTC")
             Text("Merchant  ${card.merchant}", style = MaterialTheme.typography.bodySmall)
