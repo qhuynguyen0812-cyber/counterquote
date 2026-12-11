@@ -48,6 +48,18 @@ class QuoteCardTest {
         assertThrows(Exception::class.java) { card.signedByWallet(sig) }
     }
 
+    @Test fun comparesAnIndependentAddressToTheVerifiedSigner() {
+        val verified = QuoteCard.verify(card.signedByWallet(sign(message)))
+        assertEquals(MerchantMatch.MATCH, verified.compareMerchant("  $address\n"))
+        assertEquals(MerchantMatch.UNCHECKED, verified.compareMerchant(" "))
+        val bytes = Base58.decode(address).copyOf()
+        bytes[16] = (bytes[16].toInt() xor 1).toByte()
+        assertEquals(MerchantMatch.DIFFERENT, verified.compareMerchant(Base58.encodeToString(bytes)))
+        for (bad in listOf("not a wallet", "0".repeat(44), "1".repeat(33), "z".repeat(44), "$address!")) {
+            assertEquals(MerchantMatch.INVALID_ADDRESS, verified.compareMerchant(bad))
+        }
+    }
+
     @Test fun rejectsMalformedQr() {
         for (text in listOf("", "hello", "a".repeat(1025), card.message(),
             card.message()+"\nSignature " + "0".repeat(88))) {

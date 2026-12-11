@@ -10,6 +10,8 @@ import java.time.ZoneOffset
 
 enum class Fiat(val places: Int) { VND(0), USD(2) }
 
+enum class MerchantMatch { UNCHECKED, INVALID_ADDRESS, DIFFERENT, MATCH }
+
 /** The last published SOL observation at or before the start of a UTC market day. */
 data class DailyRate(val currency: Fiat, val day: LocalDate, val observedAt: Long, val price: BigDecimal) {
     init {
@@ -67,6 +69,14 @@ data class QuoteCard(val merchant: String, val item: String, val amount: BigDeci
 
     fun matches(reference: DailyRate?): Boolean = reference != null && rate.currency == reference.currency &&
         rate.day == reference.day && rate.observedAt == reference.observedAt && rate.price.compareTo(reference.price) == 0
+
+    fun compareMerchant(input: String): MerchantMatch {
+        val address = input.trim()
+        if (address.isEmpty()) return MerchantMatch.UNCHECKED
+        if (!address.matches(Regex("[1-9A-HJ-NP-Za-km-z]{32,44}")) || Base58.decode(address).size != 32)
+            return MerchantMatch.INVALID_ADDRESS
+        return if (address == merchant) MerchantMatch.MATCH else MerchantMatch.DIFFERENT
+    }
 
     companion object {
         /** Verify the signed text, including all amounts and times displayed on the receiving phone. */

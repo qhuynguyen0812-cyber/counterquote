@@ -122,6 +122,7 @@ private fun Merchant(state: WalletUiState, model: MainViewModel, host: Component
 private fun Buyer(state: WalletUiState, model: MainViewModel) {
     var paste by rememberSaveable { mutableStateOf(false) }
     var text by rememberSaveable { mutableStateOf("") }
+    var expectedMerchant by rememberSaveable { mutableStateOf("") }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
         result.contents?.let { model.verify(it) }
     }
@@ -136,7 +137,21 @@ private fun Buyer(state: WalletUiState, model: MainViewModel) {
         OutlinedButton({ model.verify(text) }, enabled = !state.busy && text.isNotBlank()) { Text("Check signed text") }
     }
     state.scanned?.let { card ->
-        Text("Merchant signature verified", style = MaterialTheme.typography.titleLarge)
+        val merchantMatch = remember(card.merchant, expectedMerchant) { card.compareMerchant(expectedMerchant) }
+        Text("Quote signature verified", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(expectedMerchant, { expectedMerchant = it }, Modifier.fillMaxWidth(),
+            singleLine = true, label = { Text("Expected merchant wallet (optional)") },
+            supportingText = { Text("Use the address from the shop’s website or another trusted source.") },
+            isError = merchantMatch == MerchantMatch.INVALID_ADDRESS)
+        val matchText = when (merchantMatch) {
+            MerchantMatch.UNCHECKED -> "Merchant address unchecked"
+            MerchantMatch.INVALID_ADDRESS -> "Enter a full Solana address."
+            MerchantMatch.DIFFERENT -> "Different wallet signed this quote"
+            MerchantMatch.MATCH -> "Signing wallet matches the expected address"
+        }
+        Text(matchText, style = MaterialTheme.typography.titleMedium,
+            color = if (merchantMatch == MerchantMatch.DIFFERENT || merchantMatch == MerchantMatch.INVALID_ADDRESS)
+                MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
         QuoteDetails(card)
         Text(card.timeStatus(clock()))
         Text(state.referenceStatus.orEmpty())

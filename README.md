@@ -2,17 +2,17 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
-## Install the reviewed build
+## Install the Winter Challenge build (1.1.0)
 
-[Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
+[Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/refs/heads/winter/merchant-address-check/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
 
 Android 8 or later. The contest build uses a development signing certificate and Solana devnet. You can test it with the Solana Mobile Fake Wallet and an empty account. SHA-256 of the APK:
 
-`5361cbc043efd27d192592d6ad30ca638238642e39c009c411b5cc2cacd4efc3`
+`4b5b0d811d4e05bdfbc70d912370a98e2f7b5e2fd818ee1678c2ae97bf95c654`
 
 ## A coffee priced in dong
 
-On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These are screenshots of the installable APK on an Android emulator.
+On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These screenshots show the original Seeker build running on an Android emulator.
 
 <table><tr><th>Merchant preview</th><th>Message approval</th><th>Signed price</th><th>Buyer check</th></tr>
 <tr><td><img src="screenshots/quote.png" alt="Merchant reviews the price" width="180"></td><td><img src="screenshots/wallet.png" alt="Devnet Fake Wallet message approval" width="180"></td><td><img src="screenshots/qr.png" alt="Signed merchant QR" width="180"></td><td><img src="screenshots/buyer.png" alt="Buyer checks the signature, reference and expiry" width="180"></td></tr></table>
@@ -24,6 +24,15 @@ Use JDK 21, the Android SDK with platform 37, an Android 8.0+ emulator or device
 1. Install the contest APK on the merchant and buyer devices, or build it with `./gradlew :app:testDebugUnitTest :app:installDebug` (use `gradlew.bat` on Windows).
 2. Open **Merchant**, connect a compatible wallet, enter an item and its price, then select **Preview quote**. Review the conversion and approve the price message in the wallet.
 3. Open **Buyer** on the other device and select **Scan QR code**. For a quote shared as text, choose **Use signed text**. Check the merchant address, amount, expiration and reference status.
+
+### Compare a shop's wallet in the Winter Challenge build
+
+Install the Winter APK above or build this branch. After scanning the quote, paste the shop's known Solana address into **Expected merchant wallet**. Use an address obtained independently, for example from the shop's website. The phone compares the full address with the verified signer and displays the result immediately, including when offline. To try the mismatch case, paste a different valid address. The expiry and daily price checks still have their own results.
+
+The Android emulator scanned a signed 45,000 VND coffee quote through the camera. Leaving the shop address empty showed an unchecked signer. The three images below use the same signed QR with different address inputs. The test quote had expired, so it remained expired even when the signer matched.
+
+<table><tr><th>Different shop wallet</th><th>Matching shop wallet</th><th>Invalid address</th></tr>
+<tr><td><img src="screenshots/winter-different.png" alt="Different wallet signed the quote" width="180"></td><td><img src="screenshots/winter-matched.png" alt="Signer matches the entered shop address" width="180"></td><td><img src="screenshots/winter-invalid.png" alt="Address format is invalid" width="180"></td></tr></table>
 
 ## How CoinGecko API is used
 
