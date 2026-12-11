@@ -2,17 +2,17 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
-## Install the Winter Challenge build (1.1.1)
+## Install the Winter Challenge build (1.2.0)
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/refs/heads/winter/merchant-address-check/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
 
 Android 8 or later. The contest build uses a development signing certificate and Solana devnet. You can test it with the Solana Mobile Fake Wallet and an empty account. SHA-256 of the APK:
 
-`62c8c3060ac2cd74343d8f8ec56b19655a692c75170a56145481966ec089b86f`
+`1b882b9f1fa4d33c08f32cde07df9313ba040aa74feeeb32a48d3c548fe88a01`
 
 ## Try the buyer on one Android phone
 
-Open **Buyer → Use signed text** in the Winter APK. Copy the contents of the [signed coffee quote](app/src/test/resources/coffee-devnet.txt) into **Signed quote**, then tap **Check signed text**. This is the exact text encoded in the [merchant QR](screenshots/qr.png). The buyer can also scan that image from a second screen. Neither path needs a wallet.
+Open **Buyer**, then tap **Try expired coffee quote**. The app checks the signed 45,000 VND sample and looks up its December 11 price. The signature and expiry checks run on the phone, even offline. The price comparison requires an internet connection. You can open **Use signed text** to inspect or edit the sample and tap **Check signed text** to verify your edit. The packaged [signed coffee quote](app/src/main/assets/coffee-devnet.txt) contains the same bytes as the [merchant QR](screenshots/qr.png). You can also scan that QR from another screen or paste your own signed quote.
 
 | Try it | What the buyer should see |
 | --- | --- |

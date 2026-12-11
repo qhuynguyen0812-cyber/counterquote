@@ -123,16 +123,29 @@ private fun Buyer(state: WalletUiState, model: MainViewModel) {
     var paste by rememberSaveable { mutableStateOf(false) }
     var text by rememberSaveable { mutableStateOf("") }
     var expectedMerchant by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
-        result.contents?.let { model.verify(it) }
+        result.contents?.let { scannedText ->
+            text = ""
+            paste = false
+            model.verify(scannedText)
+        }
     }
     Text("Scan the merchant’s quote to check its origin, price and expiry.")
     Button({ scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
         .setPrompt("Scan the signed Counterquote").setBeepEnabled(false).setOrientationLocked(false)) },
         enabled = !state.busy) { Text("Scan QR code") }
+    OutlinedButton(onClick = {
+        text = context.assets.open("coffee-devnet.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        paste = false
+        model.verify(text)
+    }, enabled = !state.busy) { Text("Try expired coffee quote") }
     TextButton({ paste = !paste }) { Text(if (paste) "Hide text entry" else "Use signed text") }
     if (paste) {
-        OutlinedTextField(text, { text = it.take(1025) }, Modifier.fillMaxWidth(), minLines = 2, maxLines = 4,
+        OutlinedTextField(text, {
+            text = it.take(1025)
+            model.clearVerification()
+        }, Modifier.fillMaxWidth(), enabled = !state.busy, minLines = 2, maxLines = 4,
             label = { Text("Signed quote") })
         OutlinedButton({ model.verify(text) }, enabled = !state.busy && text.isNotBlank()) { Text("Check signed text") }
     }

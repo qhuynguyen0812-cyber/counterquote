@@ -11,8 +11,8 @@ android {
         applicationId = "com.counterquote"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.1-winter"
+        versionCode = 4
+        versionName = "1.2.0-winter"
         val identityOrigin = "https://counterquote-seeker.timelycello128.chatgpt.site"
         val rateOrigin = providers.gradleProperty("counterquote.rateOrigin")
             .orElse("https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/main/backend").get().trimEnd('/')
@@ -22,6 +22,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    sourceSets.getByName("test").resources.srcDir("src/main/assets")
 
     buildTypes {
         release {

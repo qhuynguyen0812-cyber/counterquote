@@ -79,6 +79,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             state.update { it.copy(signed = text) }
         }
     }
+    fun clearVerification() {
+        state.update { it.copy(scanned = null, referenceStatus = null, notice = null) }
+    }
     fun verify(text: String) = viewModelScope.launch {
         perform {
             state.update { it.copy(scanned = null, referenceStatus = null) }
