@@ -2,6 +2,12 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
+## Check a signed quote in the browser
+
+[Open the Winter browser demo](https://qhuynguyen0812-cyber.github.io/counterquote/) to verify the Android coffee example with Web Crypto. The signature, exact lamport amount, five-minute window and optional shop address are checked locally. **Try a 1 VND edit** changes the signed price from 45,000 to 45,001 VND and the signature check fails. **Load coffee quote** restores the original.
+
+The page bundles the [11 December 2026 UTC rate snapshot](backend/rates/2026-12-11.json). It can verify signatures from other dates, and reports when a reference for the quoted date is unavailable. After the page loads, checking a quote also works offline. The Android app below fetches the appropriate daily snapshot when connected.
+
 ## Install the Winter Challenge build (1.2.0)
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/refs/heads/winter/merchant-address-check/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)

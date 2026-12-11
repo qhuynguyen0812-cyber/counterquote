@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Counterquote · Check a signed price</title>
+<style>
+:root { color-scheme: light; --ink:#202d24; --green:#20563a; --line:#d7d7c8; --paper:#fffef8; }
+* {box-sizing:border-box}
+body {margin:0; background:#f3f1e8; color:var(--ink); font:16px/1.5 system-ui,sans-serif}
+main {max-width:780px; margin:auto; padding:clamp(16px,5vw,48px)}
+h1 {font:600 clamp(2rem,6vw,3.1rem)/1.05 Georgia,serif; margin:.35em 0}
+h2 {font:600 1.45rem/1.2 Georgia,serif; margin:0 0 12px}
+header {padding-bottom:18px} header strong {color:var(--green)}
+section {background:var(--paper); padding:clamp(16px,4vw,28px); border:1px solid var(--line); border-radius:8px; margin-bottom:12px}
+textarea, input {width:100%; background:#fff; color:var(--ink); border:1px solid #8c968a; border-radius:4px; padding:9px}
+textarea {font: .82rem/1.45 ui-monospace,monospace; resize:vertical}
+label {display:block; font-weight:650; margin-bottom:5px}
+.controls {display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0}
+button {border:1px solid var(--green); color:var(--green); background:var(--paper); font:inherit; border-radius:5px; padding:7px 13px; cursor:pointer}
+button:first-child {background:var(--green); color:white}
+button:focus-visible,textarea:focus-visible,input:focus-visible {outline:3px solid #b66500; outline-offset:2px}
+dl {margin:12px 0 0} .row {display:grid; grid-template-columns:minmax(95px,30%) 1fr; gap:10px; padding:8px 0; border-top:1px solid var(--line)}
+dt {font-size:.9rem; color:#52604f} dd {margin:0; overflow-wrap:anywhere}
+#status {font-weight:650} [data-state="invalid"] {color:#922712} p {margin:.5em 0}
+details {margin-top:12px} summary {cursor:pointer} .hint {font-size:.88rem; color:#52604f}
+</style>
+<main>
+<header><strong>Counterquote</strong><h1>Check a signed price</h1>
+<p>Try the merchant’s signed 45,000 VND coffee quote, or paste one from the Android app. This check runs on your device.</p></header>
+<section><label for="quote">Signed quote</label><textarea id="quote" rows="5" spellcheck="false" autocapitalize="off"></textarea>
+<details><summary>Compare a known shop wallet</summary>
+<label for="shop">Shop’s public Solana address</label><input id="shop" spellcheck="false" autocapitalize="off" autocomplete="off">
+<p class="hint">Use an address you already trust for this shop.</p></details>
+<div class="controls"><button id="check" type="button">Check quote</button><button id="example" type="button">Load coffee quote</button><button id="edit" type="button">Try a 1 VND edit</button></div></section>
+<section aria-labelledby="resultTitle"><h2 id="resultTitle">Verification</h2>
+<p id="status" role="status"></p><dl id="facts"></dl></section>
+<p class="hint">The included price reference is the project’s archived CoinGecko observation for 11 December 2026 UTC. Open this file in a browser with Ed25519 support, such as a current Edge or Chrome.</p>
+</main>
+<script type="application/json" id="sampleData">"Counterquote v1\nPrice quote only. No payment authorization.\nMerchant E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t\nItem Coffee at the counter\nPrice VND 45000\nUTC day 2026-12-11\nSOL rate 1506160.753036886\nObserved 1796947200\nLamports 29877289\nIssued 1796974589\nExpires 1796974889\nSignature TRWdn4PjzMqccc1zMucWUmUNxEDF6bg3SPwUGiVV28BL5uiV5cZJiChnfmGvPmHEg2s5Efa1dVJkoPDwM3Fcnmj"</script>
+<script type="application/json" id="rateData">{"asset": "solana", "source": "CoinGecko", "day": "2026-12-11", "observedAt": 1796947200, "prices": {"USD": "57.954418184237866", "VND": "1506160.753036886"}}</script>
+<script>
+"use strict";
+const sample = JSON.parse(document.getElementById("sampleData").textContent);
+const archive = JSON.parse(document.getElementById("rateData").textContent);
+const quoteInput = document.getElementById("quote");
+const shopInput = document.getElementById("shop");
+const statusLine = document.getElementById("status");
+const facts = document.getElementById("facts");
+const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const encode = new TextEncoder();
+let revision = 0;
+let clockTimer;
+
+function requireValue(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function decode58(value, size) {
+  const max = size === 32 ? 44 : 88;
+  requireValue(value.length >= size && value.length <= max, "Invalid wallet address or signature encoding.");
+  let n = 0n;
+  for (const ch of value) {
+    const digit = alphabet.indexOf(ch);
+    requireValue(digit >= 0, "Invalid character in wallet address or signature.");
+    n = n * 58n + BigInt(digit);
+  }
+  const bytes = [];
+  while (n) { bytes.push(Number(n % 256n)); n /= 256n; }
+  for (const ch of value) { if (ch !== "1") break; bytes.push(0); }
+  requireValue(bytes.length === size, "Incorrect wallet address or signature length.");
+  return Uint8Array.from(bytes.reverse());
+}
+function decimal(text) {
+  const [whole, fraction = ""] = text.split(".");
+  return {units: BigInt(whole + fraction), scale: 10n ** BigInt(fraction.length)};
+}
+function parseMessage(lines) {
+  const field = (i, key) => {
+    requireValue(lines[i].startsWith(key + " "), "Unexpected fields in the signed quote.");
+    return lines[i].slice(key.length + 1);
+  };
+  requireValue(lines[0] === "Counterquote v1" && lines[1] === "Price quote only. No payment authorization.", "Unrecognized quote format.");
+  const merchant = field(2,"Merchant"), item = field(3,"Item");
+  requireValue(item === item.trim() && encode.encode(item).length <= 60 && /^[\p{L}\p{M}\p{N} .,()'&/+-]+$/u.test(item), "Invalid item.");
+  const price = /^(VND (?:0|[1-9]\d{0,9})|USD (?:0|[1-9]\d{0,9})\.\d{2})$/.exec(field(4,"Price"));
+  requireValue(price, "Invalid VND or USD price.");
+  const [currency, amount] = price[0].split(" ");
+  const day = field(5,"UTC day"), rate = field(6,"SOL rate");
+  requireValue(/^\d{4}-\d\d-\d\d$/.test(day) && /^(?:0|[1-9]\d{0,17})(?:\.\d{0,17}[1-9])?$/.test(rate), "Invalid reference date or rate.");
+  const a = decimal(amount), r = decimal(rate);
+  requireValue(a.units > 0n && a.units <= 1000000000n*a.scale && r.units > 0n && r.units.toString().length <= 24, "Price outside the supported range.");
+  const uint = (i, key) => {
+    const text = field(i,key);
+    requireValue(/^(?:0|[1-9]\d{0,18})$/.test(text), "Invalid " + key.toLowerCase() + ".");
+    return BigInt(text);
+  };
+  const observed = uint(7,"Observed"), lamports = uint(8,"Lamports"), issued = uint(9,"Issued"), expires = uint(10,"Expires");
+  const midnight = Date.parse(day+"T00:00:00Z") / 1000;
+  requireValue(Number.isSafeInteger(midnight) && new Date(midnight*1000).toISOString().slice(0,10) === day, "Invalid UTC date.");
+  const start = BigInt(midnight);
+  requireValue(issued >= start && issued < start+86400n && expires === issued+300n && observed >= start-3600n && observed <= start, "Inconsistent quote times.");
+  const numerator = a.units*1000000000n*r.scale, denominator = a.scale*r.units;
+  requireValue(lamports > 0n && lamports <= 9223372036854775807n && (2n*numerator+denominator)/(2n*denominator) === lamports, "The signed amount does not reproduce the quoted lamports.");
+  return {merchant,item,currency,amount,day,rate,observed,lamports,issued,expires};
+}
+function line(name, value) {
+  const row = document.createElement("div"); row.className = "row";
+  const term = document.createElement("dt"), result = document.createElement("dd");
+  term.textContent = name; result.textContent = value; row.append(term,result); facts.append(row);
+  return result;
+}
+function reset(message) {
+  revision++;
+  clearTimeout(clockTimer);
+  facts.replaceChildren();
+  statusLine.dataset.state = "";
+  statusLine.textContent = message;
+}
+async function verify() {
+  reset("Checking signature…");
+  const token = revision;
+  try {
+    const text = quoteInput.value;
+    requireValue(encode.encode(text).length <= 1024, "Quote exceeds 1,024 bytes.");
+    const lines = text.split("\n");
+    requireValue(lines.length === 12 && lines[2].startsWith("Merchant ") && lines[11].startsWith("Signature "), "Expected the 12 lines of a Counterquote v1 message.");
+    requireValue(globalThis.crypto?.subtle, "This browser cannot check Ed25519 here. Open the file in a current Edge or Chrome.");
+    const key = await crypto.subtle.importKey("raw",decode58(lines[2].slice(9),32),{name:"Ed25519"},false,["verify"]);
+    const ok = await crypto.subtle.verify("Ed25519",key,decode58(lines[11].slice(10),64),encode.encode(lines.slice(0,11).join("\n")));
+    requireValue(ok, "Signature check failed. The text or signature differs from what the merchant signed.");
+    const card = parseMessage(lines);
+    if (token !== revision) return;
+    statusLine.textContent = "Signature verified";
+    line("Item",card.item); line("Price",card.amount+" "+card.currency);
+    const sol = (card.lamports / 1000000000n).toString()+"."+(card.lamports % 1000000000n).toString().padStart(9,"0");
+    line("SOL amount",sol+" SOL · "+card.lamports.toString()+(card.lamports === 1n ? " lamport" : " lamports"));
+    const time = line("Offer window","");
+    function showWindow() {
+      const now = Math.floor(Date.now()/1000), start = Number(card.issued), end = Number(card.expires);
+      time.textContent = now < start ? "Device time precedes issue" : now < end ? "Within the five-minute window" : "Expired";
+      if (now < end) clockTimer = setTimeout(showWindow,Math.min(60000,1000*((now < start ? start : end)-now)));
+    }
+    showWindow();
+    const ref = archive.prices[card.currency];
+    let rateText = "No archived reference for this date";
+    if (card.day === archive.day) rateText = Number(card.observed) === archive.observedAt && card.rate === ref ? "Matches archived CoinGecko reference" : "Differs from archived CoinGecko reference";
+    line("Signed rate","1 SOL = "+card.rate+" "+card.currency);
+    line("Daily reference",rateText+" · "+card.day+" UTC");
+    if (card.day === archive.day && card.rate !== ref) line("Archived rate","1 SOL = "+ref+" "+card.currency);
+    line("Signer",card.merchant);
+    const shop = shopInput.value.trim();
+    if (!shop) line("Shop identity","No shop address supplied");
+    else {
+      let comparison;
+      try { decode58(shop,32); comparison = shop === card.merchant ? "Matches supplied shop wallet" : "A different wallet signed"; }
+      catch { comparison = "Invalid shop address"; }
+      line("Shop identity",comparison);
+    }
+  } catch (error) {
+    if (token !== revision) return;
+    facts.replaceChildren();
+    statusLine.dataset.state = "invalid";
+    statusLine.textContent = error.name === "NotSupportedError" ? "Ed25519 verification is unavailable in this browser." : error.message;
+  }
+}
+for (const input of [quoteInput,shopInput]) input.addEventListener("input",()=>reset("Ready to check edited input."));
+document.getElementById("check").onclick = verify;
+document.getElementById("example").onclick = () => {quoteInput.value=sample; verify();};
+document.getElementById("edit").onclick = () => {quoteInput.value=sample.replace("Price VND 45000","Price VND 45001"); verify();};
+quoteInput.value=sample;
+verify();
+</script>
+</html>
