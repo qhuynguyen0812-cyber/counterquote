@@ -2,13 +2,13 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
-## Install the Winter Challenge build (1.1.0)
+## Install the Winter Challenge build (1.1.1)
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/refs/heads/winter/merchant-address-check/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
 
 Android 8 or later. The contest build uses a development signing certificate and Solana devnet. You can test it with the Solana Mobile Fake Wallet and an empty account. SHA-256 of the APK:
 
-`4b5b0d811d4e05bdfbc70d912370a98e2f7b5e2fd818ee1678c2ae97bf95c654`
+`62c8c3060ac2cd74343d8f8ec56b19655a692c75170a56145481966ec089b86f`
 
 ## Try the buyer on one Android phone
 
@@ -21,7 +21,7 @@ Open **Buyer → Use signed text** in the Winter APK. Copy the contents of the [
 | Replace the expected address with `11111111111111111111111111111111` | **Different wallet signed this quote**. This is a second valid address used for the comparison. |
 | Change only `Coffee` to `Tea` in the signed text and check it again | The signature check fails. |
 
-The fixture uses a public devnet test wallet. In a real shop, get the expected address from a source independent of the quote. Signature, address and expiry can be checked offline. The separate price check needs the [dated reference](backend/rates/2026-12-11.json).
+The fixture uses a public devnet test wallet. In a real shop, get the expected address from a source independent of the quote. Signature, address and expiry can be checked offline. The separate price check needs the [dated reference](backend/rates/2026-12-11.json). The app looks up the original UTC date, including for expired quotes. On a test Android device set to 14 December, the coffee quote from 11 December showed both **Expired** and **Matches CoinGecko daily reference**. A missing snapshot leaves the price unconfirmed.
 
 ## A coffee priced in dong
 

@@ -11,8 +11,8 @@ android {
         applicationId = "com.counterquote"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0-winter"
+        versionCode = 3
+        versionName = "1.1.1-winter"
         val identityOrigin = "https://counterquote-seeker.timelycello128.chatgpt.site"
         val rateOrigin = providers.gradleProperty("counterquote.rateOrigin")
             .orElse("https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/main/backend").get().trimEnd('/')

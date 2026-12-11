@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -33,6 +34,18 @@ def daily_snapshot(day):
             "prices": prices}
 
 
+def reference_bytes(day, today):
+    if day > today:
+        return None
+    archive = Path(__file__).with_name("rates") / (day.isoformat() + ".json")
+    try:
+        return archive.read_bytes()
+    except FileNotFoundError:
+        if day < today - timedelta(days=1):
+            return None
+    return json.dumps(daily_snapshot(day)).encode()
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         match = re.fullmatch(r"/rates/(\d{4}-\d{2}-\d{2})\.json", self.path)
@@ -43,12 +56,12 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self.send_error(400)
         today = datetime.now(timezone.utc).date()
-        if day not in (today, today - timedelta(days=1)):
-            return self.send_error(404)
         try:
-            body = json.dumps(daily_snapshot(day)).encode()
+            body = reference_bytes(day, today)
         except (HTTPError, URLError, OSError, ValueError, TypeError, KeyError):
             return self.send_error(503, "Daily CoinGecko reference unavailable")
+        if body is None:
+            return self.send_error(404)
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

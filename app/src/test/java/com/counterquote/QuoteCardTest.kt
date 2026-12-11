@@ -90,6 +90,17 @@ class QuoteCardTest {
         assertThrows(Exception::class.java) { card.copy(issuedAt = midnight - 1) }
     }
 
+    @Test fun expiredQuoteCanStillCheckItsOriginalReferenceOnJudgingDay() {
+        val quote = QuoteCard.verify(requireNotNull(javaClass.getResource("/coffee-devnet.txt")).readText())
+        val judgingDay = LocalDate.parse("2027-01-16")
+        val referencePath = RateService.snapshotPath(quote.rate.day, judgingDay)
+        assertEquals("/rates/2026-12-11.json", referencePath)
+        assertEquals("Expired", quote.timeStatus(judgingDay.atStartOfDay(ZoneOffset.UTC).toEpochSecond()))
+        assertThrows(IllegalArgumentException::class.java) {
+            RateService.snapshotPath(judgingDay.plusDays(1), judgingDay)
+        }
+    }
+
     @Test fun roundsHalfUpAndRejectsUnsupportedPrices() {
         val usd = rate.copy(currency = Fiat.USD, price = BigDecimal("20"))
         assertEquals(500000, usd.lamports(BigDecimal("0.01")))

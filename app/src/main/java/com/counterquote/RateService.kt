@@ -9,10 +9,14 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 object RateService {
+    internal fun snapshotPath(day: LocalDate, today: LocalDate): String {
+        require(day.year in 1..9999 && !day.isAfter(today)) { "Invalid UTC reference day" }
+        return "/rates/$day.json"
+    }
+
     suspend fun fetch(day: LocalDate, fiat: Fiat): DailyRate = withContext(Dispatchers.IO) {
         val today = LocalDate.now(ZoneOffset.UTC)
-        require(day == today || day == today.minusDays(1)) { "Daily reference is outside the verification window" }
-        val url = "${BuildConfig.RATE_ORIGIN}/rates/$day.json"
+        val url = BuildConfig.RATE_ORIGIN + snapshotPath(day, today)
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 8000
