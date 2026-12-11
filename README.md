@@ -10,6 +10,19 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 `4b5b0d811d4e05bdfbc70d912370a98e2f7b5e2fd818ee1678c2ae97bf95c654`
 
+## Try the buyer on one Android phone
+
+Open **Buyer → Use signed text** in the Winter APK. Copy the contents of the [signed coffee quote](app/src/test/resources/coffee-devnet.txt) into **Signed quote**, then tap **Check signed text**. This is the exact text encoded in the [merchant QR](screenshots/qr.png). The buyer can also scan that image from a second screen. Neither path needs a wallet.
+
+| Try it | What the buyer should see |
+| --- | --- |
+| Check the original text | A verified signature and `VND 45000 · 0.029877289 SOL` (29,877,289 lamports). The five-minute offer expired on December 11, 2026 at 07:41:29 UTC. |
+| Enter `E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t` as the expected merchant | The signing wallet matches. The offer still shows **Expired**. |
+| Replace the expected address with `11111111111111111111111111111111` | **Different wallet signed this quote**. This is a second valid address used for the comparison. |
+| Change only `Coffee` to `Tea` in the signed text and check it again | The signature check fails. |
+
+The fixture uses a public devnet test wallet. In a real shop, get the expected address from a source independent of the quote. Signature, address and expiry can be checked offline. The separate price check needs the [dated reference](backend/rates/2026-12-11.json).
+
 ## A coffee priced in dong
 
 On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These screenshots show the original Seeker build running on an Android emulator.

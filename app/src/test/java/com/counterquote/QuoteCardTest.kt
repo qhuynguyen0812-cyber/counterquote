@@ -30,6 +30,17 @@ class QuoteCardTest {
         assertEquals(card, QuoteCard.verify(card.signedByWallet(sig)))
     }
 
+    @Test fun verifiesThePublishedCoffeeQrAndDetectsAnEditedItem() {
+        val original = requireNotNull(javaClass.getResource("/coffee-devnet.txt")).readText(Charsets.UTF_8)
+        val verified = QuoteCard.verify(original)
+        assertEquals("Coffee at the counter", verified.item)
+        assertEquals(29_877_289L, verified.lamports)
+        assertEquals(MerchantMatch.MATCH, verified.compareMerchant("E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t"))
+        assertEquals(MerchantMatch.DIFFERENT, verified.compareMerchant("11111111111111111111111111111111"))
+        assertEquals("Expired", verified.timeStatus(1796974889))
+        assertThrows(Exception::class.java) { QuoteCard.verify(original.replace("Coffee", "Tea")) }
+    }
+
     @Test fun rejectsChangedSignedFields() {
         val text = card.signedByWallet(sign(message))
         for ((before, after) in listOf("Cà phê" to "Coffee", "45000" to "45001",
