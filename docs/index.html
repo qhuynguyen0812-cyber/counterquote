@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/main/backend/rates/; base-uri 'none'; form-action 'none'">
 <title>Counterquote · Check a signed price</title>
 <style>
 :root { color-scheme: light; --ink:#202d24; --green:#20563a; --line:#d7d7c8; --paper:#fffef8; }
@@ -35,7 +35,7 @@ details {margin-top:12px} summary {cursor:pointer} .hint {font-size:.88rem; colo
 <div class="controls"><button id="check" type="button">Check quote</button><button id="example" type="button">Load coffee quote</button><button id="edit" type="button">Try a 1 VND edit</button></div></section>
 <section aria-labelledby="resultTitle"><h2 id="resultTitle">Verification</h2>
 <p id="status" role="status"></p><dl id="facts"></dl></section>
-<p class="hint">The included price reference is the project’s archived CoinGecko observation for 11 December 2026 UTC. Open this file in a browser with Ed25519 support, such as a current Edge or Chrome.</p>
+<p class="hint">The 11 December 2026 UTC reference works offline. For other dates, you can ask GitHub for the project’s daily CoinGecko snapshot. The request includes the date only.</p>
 </main>
 <script type="application/json" id="sampleData">"Counterquote v1\nPrice quote only. No payment authorization.\nMerchant E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t\nItem Coffee at the counter\nPrice VND 45000\nUTC day 2026-12-11\nSOL rate 1506160.753036886\nObserved 1796947200\nLamports 29877289\nIssued 1796974589\nExpires 1796974889\nSignature TRWdn4PjzMqccc1zMucWUmUNxEDF6bg3SPwUGiVV28BL5uiV5cZJiChnfmGvPmHEg2s5Efa1dVJkoPDwM3Fcnmj"</script>
 <script type="application/json" id="rateData">{"asset": "solana", "source": "CoinGecko", "day": "2026-12-11", "observedAt": 1796947200, "prices": {"USD": "57.954418184237866", "VND": "1506160.753036886"}}</script>
@@ -43,6 +43,7 @@ details {margin-top:12px} summary {cursor:pointer} .hint {font-size:.88rem; colo
 "use strict";
 const sample = JSON.parse(document.getElementById("sampleData").textContent);
 const archive = JSON.parse(document.getElementById("rateData").textContent);
+const references = new Map([[archive.day, archive]]);
 const quoteInput = document.getElementById("quote");
 const shopInput = document.getElementById("shop");
 const statusLine = document.getElementById("status");
@@ -116,6 +117,47 @@ function reset(message) {
   statusLine.dataset.state = "";
   statusLine.textContent = message;
 }
+function showReference(card, token) {
+  const cell = line("Daily reference", "");
+  const dayLabel = " · " + card.day + " UTC";
+  function display(record) {
+    const price = record.prices[card.currency];
+    const actual = decimal(price), signed = decimal(card.rate);
+    const sameRate = actual.units * signed.scale === signed.units * actual.scale;
+    const sameTime = Number(card.observed) === record.observedAt;
+    cell.textContent = (sameRate && sameTime ? "Matches archived CoinGecko reference" : "Differs from archived CoinGecko reference") + dayLabel;
+    if (!sameRate) line("Archived rate", "1 SOL = " + price + " " + card.currency);
+    if (!sameTime) line("Observation time", "The signed observation differs from the archived UTC timestamp.");
+  }
+  const saved = references.get(card.day);
+  if (saved) { display(saved); return; }
+  cell.textContent = "No archived reference loaded" + dayLabel + " ";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Load daily reference";
+  cell.append(button);
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const url = "https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/main/backend/rates/" + card.day + ".json";
+      const response = await fetch(url, {credentials:"omit", referrerPolicy:"no-referrer", redirect:"error", signal:AbortSignal.timeout(8000)});
+      if (!response.ok) throw Error();
+      const record = await response.json();
+      const validPrice = value => typeof value === "string" && /^(?:0|[1-9]\d{0,17})(?:\.\d{1,18})?$/.test(value) && decimal(value).units > 0n;
+      if (record?.day !== card.day || record.asset !== "solana" || record.source !== "CoinGecko" ||
+          record.observedAt !== Date.parse(card.day + "T00:00:00Z") / 1000 ||
+          !validPrice(record.prices?.VND) || !validPrice(record.prices?.USD)) throw Error();
+      if (revision !== token) return;
+      references.set(card.day, record);
+      display(record);
+    } catch {
+      if (revision !== token) return;
+      cell.replaceChildren("Reference unavailable" + dayLabel + " ", button);
+      button.textContent = "Retry daily reference";
+      button.disabled = false;
+    }
+  };
+}
 async function verify() {
   reset("Checking signature…");
   const token = revision;
@@ -141,12 +183,8 @@ async function verify() {
       if (now < end) clockTimer = setTimeout(showWindow,Math.min(60000,1000*((now < start ? start : end)-now)));
     }
     showWindow();
-    const ref = archive.prices[card.currency];
-    let rateText = "No archived reference for this date";
-    if (card.day === archive.day) rateText = Number(card.observed) === archive.observedAt && card.rate === ref ? "Matches archived CoinGecko reference" : "Differs from archived CoinGecko reference";
     line("Signed rate","1 SOL = "+card.rate+" "+card.currency);
-    line("Daily reference",rateText+" · "+card.day+" UTC");
-    if (card.day === archive.day && card.rate !== ref) line("Archived rate","1 SOL = "+ref+" "+card.currency);
+    showReference(card,token);
     line("Signer",card.merchant);
     const shop = shopInput.value.trim();
     if (!shop) line("Shop identity","No shop address supplied");

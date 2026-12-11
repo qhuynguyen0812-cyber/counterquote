@@ -6,7 +6,7 @@ A merchant at a counter can price an item in VND or USD and show a signed SOL qu
 
 [Open the Winter browser demo](https://qhuynguyen0812-cyber.github.io/counterquote/) to verify the Android coffee example with Web Crypto. The signature, exact lamport amount, five-minute window and optional shop address are checked locally. **Try a 1 VND edit** changes the signed price from 45,000 to 45,001 VND and the signature check fails. **Load coffee quote** restores the original.
 
-The page bundles the [11 December 2026 UTC rate snapshot](backend/rates/2026-12-11.json). It can verify signatures from other dates, and reports when a reference for the quoted date is unavailable. After the page loads, checking a quote also works offline. The Android app below fetches the appropriate daily snapshot when connected.
+The page bundles the [11 December 2026 UTC rate snapshot](backend/rates/2026-12-11.json). For a signed quote from another date, choose **Load daily reference** to compare its price and observation time with the same published archive used by Android. Only the UTC date goes to GitHub. A successful lookup stays available for the rest of the tab session, including offline. If the archive is unavailable, the page still checks the signature, amount, shop wallet and expiry locally.
 
 Open the [Vietnamese counter display](https://qhuynguyen0812-cyber.github.io/counterquote/quay/) on a second screen and scan the three test quotes with Android. Use the same reference shop address for all three. The changed price fails signature verification. The different signer passes signature verification and fails the shop-address comparison.
 
