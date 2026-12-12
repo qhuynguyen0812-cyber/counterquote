@@ -1,0 +1,12 @@
+Counterquote v1
+Price quote only. No payment authorization.
+Merchant E1bLp51UZBY2JyoziBWYMJGDpxmpCUd7cU7txxX6zC7t
+Item Coffee at the counter
+Price VND 45000
+UTC day 2026-12-11
+SOL rate 1506160.753036886
+Observed 1796947200
+Lamports 29877289
+Issued 1796974589
+Expires 1796974889
+Signature TRWdn4PjzMqccc1zMucWUmUNxEDF6bg3SPwUGiVV28BL5uiV5cZJiChnfmGvPmHEg2s5Efa1dVJkoPDwM3Fcnmj

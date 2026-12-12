@@ -1,0 +1,12 @@
+Counterquote v1
+Price quote only. No payment authorization.
+Merchant 8GfxYRr4RWaFMVPaP2oRu8GKJM5WSLaHqN3mL2rcKV1j
+Item Lotus tea
+Price VND 45000
+UTC day 2026-12-12
+SOL rate 1494559.7307662251
+Observed 1797033600
+Lamports 30109201
+Issued 1797066498
+Expires 1797066798
+Signature 5mPC9E1gWJ6K1GbMnyhWTKbh9SmXkp5urR7Zgy6DLvrew1U76XrYq9kRVgP7Jj8cvaz9NgZjcAzUDhnTqB6K47c9

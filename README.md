@@ -12,18 +12,32 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 ## A coffee priced in dong
 
-On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These are screenshots of the installable APK on an Android emulator.
+On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These are screenshots of the installable APK on an Android emulator. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
 
 <table><tr><th>Merchant preview</th><th>Message approval</th><th>Signed price</th><th>Buyer check</th></tr>
 <tr><td><img src="screenshots/quote.png" alt="Merchant reviews the price" width="180"></td><td><img src="screenshots/wallet.png" alt="Devnet Fake Wallet message approval" width="180"></td><td><img src="screenshots/qr.png" alt="Signed merchant QR" width="180"></td><td><img src="screenshots/buyer.png" alt="Buyer checks the signature, reference and expiry" width="180"></td></tr></table>
 
-## Try it on an emulator
+## Check a quote on one phone
 
-Use JDK 21, the Android SDK with platform 37, an Android 8.0+ emulator or device, and a Seeker Connect compatible wallet. For development, install the [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) in the **test emulator**. Counterquote uses devnet for the wallet session.
+Install the APK and a compatible wallet on an Android test device. An emulator with the [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) works. Only a message signature is needed. [Watch the wallet flow](https://youtu.be/fekkpQen5nQ).
 
-1. Install the contest APK on the merchant and buyer devices, or build it with `./gradlew :app:testDebugUnitTest :app:installDebug` (use `gradlew.bat` on Windows).
-2. Open **Merchant**, connect a compatible wallet, enter an item and its price, then select **Preview quote**. Review the conversion and approve the price message in the wallet.
-3. Open **Buyer** on the other device and select **Scan QR code**. For a quote shared as text, choose **Use signed text**. Check the merchant address, amount, expiration and reference status.
+1. Open **Merchant**, connect the test wallet and enter `Lotus tea` and `45000` VND. Choose **Preview quote**. Check the day and the rate, then choose **Sign price quote** and approve the message.
+2. Choose **Share signed text** and use **Copy** if your Android share sheet offers it. Return to **Buyer → Use signed text**, paste the full quote and tap **Check signed text**. With two devices, scan the merchant QR on the buyer phone instead.
+3. Within five minutes, look for **Merchant signature verified**, **Matches CoinGecko daily reference** and **Within 5-minute quote window**. Change one letter of the item in the pasted text and check again. The edited message should fail verification.
+
+### Test the buyer without a wallet
+
+Scan the [coffee QR](screenshots/qr.png) from a second screen or paste the [signed text](replay/2026-12-11.txt) into **Buyer**. The signature should verify and the quote should say **Expired**. A valid signature can outlive the offer. Android only fetches rates for today and yesterday in UTC, so older samples also show **Reference unavailable · rate unconfirmed**. This is expected. If today's file has yet to appear in the [daily feed](backend/rates/), try this buyer check first and retry the merchant preview once the file appears.
+
+### Why the same VND amount changed
+
+Two emulator runs used the same APK and a price of 45,000 VND. The [coffee](replay/2026-12-11.txt) was quoted at 29,877,289 lamports on [December 11](backend/rates/2026-12-11.json). The [tea](replay/2026-12-12.txt) was quoted at 30,109,201 lamports on [December 12](backend/rates/2026-12-12.json). The second quote required 231,912 more lamports because SOL was worth fewer dong at the next daily observation. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
+
+Run `node replay/check.mjs` from the repository root with Node 20+ to verify both historical examples offline. It checks the Ed25519 signatures against the embedded public keys, reads the two stored rates, recomputes the amounts with integer arithmetic and rejects five edits per quote. This checks the recorded messages against the saved data. It cannot establish merchant identity or confirm a payment.
+
+## Build from source
+
+Use JDK 21 and the Android SDK with platform 37. Run `./gradlew :app:testDebugUnitTest :app:installDebug` (`gradlew.bat` on Windows) on a development device. Use the released APK to test the published app association.
 
 ## How CoinGecko API is used
 
