@@ -2,6 +2,10 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
+**Try the buyer check first.** [Watch the wallet flow](https://youtu.be/fekkpQen5nQ) or install the APK and [paste a recorded quote](#test-the-buyer-without-a-wallet). A valid signature and an expired offer can appear together. Older samples also fall outside the two-day rate window. For a fresh offer, follow the [one-phone test](#check-a-quote-on-one-phone) with a test wallet once [today’s UTC rate](backend/rates/) is available.
+
+**What was tested?** Camera scanning and message signing ran on an Android emulator with Fake Wallet. The [offline verifier](replay/check.mjs) reproduces two signed amounts and rejects ten edits. A physical Seeker has yet to be tested.
+
 ## Install the reviewed build
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk) · [Check the Android app association](https://counterquote-seeker.timelycello128.chatgpt.site/.well-known/assetlinks.json)
