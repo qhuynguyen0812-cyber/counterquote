@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Counterquote · Try the Android app</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f32;--green:#126454;--line:#d1dcd6;--muted:#44605d;--paper:#fffef9}
+body{margin:0 auto;max-width:1090px;padding:0 30px 36px;color:var(--ink);background:#f0f4ef;font:16px/1.5 system-ui,sans-serif}
+a{color:var(--green);text-underline-offset:3px}
+header,footer,.row,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #bfd1c9}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:750;letter-spacing:-.7px}
+header a{font-size:14px}
+main{display:grid;grid-template-columns:1fr 410px;align-items:start;gap:60px;margin:42px 0}
+h1,h2,h3,p{margin:0} h1{font:normal clamp(42px,5vw,62px)/1.03 Georgia,serif;letter-spacing:-.045em;margin:14px 0 16px;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.6px}
+small,.label,.date{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
+.lead{font-size:17px;max-width:44ch;color:var(--muted)}
+.actions{display:flex;gap:20px;align-items:center;margin:21px 0 32px;flex-wrap:wrap;font-size:15px}
+button,.solid{font:inherit;font-weight:650;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer}
+.solid,button[aria-pressed=true]{background:var(--ink);color:white;text-decoration:none;border-color:var(--ink)}
+button:hover,.solid:hover{box-shadow:0 0 0 2px #68ad91}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #e57b29;outline-offset:3px}
+.check{border-top:1px solid #bfd1c9;padding-top:22px}
+.check p{font-size:15px;color:var(--muted);margin-top:10px}
+.check button{padding:6px 12px;font-size:14px}
+#result{padding:16px 18px;background:#deeae3;border-radius:12px;margin-top:14px;overflow-wrap:anywhere}
+#result[data-status=ready]{background:#d7ecdf}
+#result[data-status=error],#result[data-status=pending]{background:#fbe8c9}
+#result p{margin-top:6px;color:#1e4741}
+#source{display:inline-block;margin-top:9px;font-size:14px}
+[hidden]{display:none!important}
+.ticket{background:var(--paper);border-radius:18px;border:1px solid var(--line);box-shadow:0 8px 30px #2241360c;padding:20px 22px 18px}
+.switch{background:#eef1eb;padding:4px;border-radius:12px;gap:3px}
+.switch button{width:50%;font-size:15px;border-color:transparent;padding:9px 5px}
+.ticket h2{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.9px;margin:16px 0 4px}
+.ticket .price{font-size:22px;letter-spacing:-.8px;font-weight:700;white-space:nowrap}
+.ticket .row{align-items:baseline;flex-wrap:wrap;gap:4px}
+[data-choice]{display:block;width:100%;max-width:348px;image-rendering:pixelated;margin:11px auto;background:#fff}
+#item em{color:#963d11;background:#ffe2bf;font:inherit;text-decoration:underline}
+.dash{border-top:2px dashed var(--line);padding-top:14px}
+#verdict{font-size:16px;letter-spacing:-.18px}
+#why{color:var(--muted);font-size:14px;margin:5px 0 10px}
+#copy{width:100%;font-size:14px}
+textarea{background:white;width:100%;height:160px;margin-top:10px;border:1px solid var(--line);border-radius:6px}
+footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+@media(max-width:930px){main{gap:26px;grid-template-columns:minmax(0,1fr) 365px}body{padding-inline:20px}}
+@media(max-width:760px){body{max-width:520px;padding-inline:16px}main,.intro{display:flex;flex-direction:column;gap:0}main{margin:26px 0}.intro{display:contents}.ticket{order:1;width:100%;padding:16px}.check{order:2;margin-top:28px;width:100%}.actions{gap:13px;margin:17px 0 22px}.lead{font-size:16px}.ticket h2{font-size:26px}.ticket .price{font-size:19px}header{padding:16px 0}.brand{font-size:19px}header a{font-size:13px}}
+@media(max-width:365px){body{padding-inline:10px}.ticket{padding:9px}.ticket h2{font-size:23px}.ticket .price{font-size:17px}h1{font-size:36px}.actions{font-size:14px}.solid{padding:9px}}
+</style>
+<script defer src="reference.js"></script><script defer src="try.js"></script>
+</head>
+<body>
+<header><span class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#103832"/><path d="M7 8h14l-4 5H7zM21 20H7l4-5h10z" fill="#b4f0bc"/></svg>Counterquote</span><a href="https://github.com/qhuynguyen0812-cyber/counterquote">Android source ↗</a></header>
+<main>
+<section class="intro">
+<span class="label">Android 8+ &nbsp; / &nbsp; Devnet</span>
+<h1>Can you spot the edited quote?</h1>
+<p class="lead">In Counterquote, open <b>Buyer → Scan QR code</b>. Scan the original, then the edit. On one phone, copy the text and choose <b>Buyer → Use signed text</b>.</p>
+<div class="actions"><a class="solid" href="https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk">Download APK ↓</a><a href="https://github.com/qhuynguyen0812-cyber/counterquote#install-the-reviewed-build">Verify the build</a></div>
+<section class="check" aria-labelledby="live"><div class="row"><h2 id="live">Try a fresh quote</h2><button id="retry">Recheck</button></div>
+<div id="result" aria-live="polite"><b id="status">Checking today’s reference…</b><p id="detail"></p><a id="source" hidden>Open the reference file ↗</a></div>
+<p>On <b>Merchant</b>, connect a devnet test wallet, preview <b>45,000 VND</b> and compare the lamports. Approve only a price message. Check it on Buyer within five minutes of preview.</p>
+<p>The daily reference is shared by the app and this page. A successful check here does not test your phone’s connection or wallet.</p>
+</section></section>
+<section class="ticket" aria-label="Recorded Android quote">
+<div class="switch" role="group" aria-label="Select a QR code"><button aria-pressed="true" id="original">1 · Original</button><button aria-pressed="false" id="edited">2 · Edit one letter</button></div>
+<div class="row"><h2 id="item">Jasmine tea</h2><span class="price">45,000 VND</span></div>
+<span class="date">13 Dec 2026 UTC &nbsp;·&nbsp; Archived</span>
+<img data-choice="original" id="qr" width="730" style="height:auto" src="jasmine-original.png" alt="Original signed price for Jasmine tea">
+<img data-choice="edited" hidden width="730" style="height:auto" src="jasmine-edited.png" alt="Edited price text for Jasmine Tea">
+<div class="dash" aria-live="polite"><h3 id="verdict">Expected on Android · Verified, expired</h3><p id="why">The signed amount is 30,214,434 lamports. An older rate may also show “Reference unavailable”. The signature still verifies.</p></div>
+<button id="copy">Copy original text</button>
+<textarea aria-label="Recorded quote text" id="text" readonly hidden></textarea>
+</section>
+</main>
+<footer><span>Test quotes only. Scanning moves no funds.</span><a href="https://www.coingecko.com/en/coins/solana">Data provided by CoinGecko ↗</a><a href="https://github.com/qhuynguyen0812-cyber/counterquote/tree/main/replay">Replay evidence ↗</a></footer>
+</body></html>
