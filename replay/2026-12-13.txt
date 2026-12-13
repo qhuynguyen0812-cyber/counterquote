@@ -1,0 +1,12 @@
+Counterquote v1
+Price quote only. No payment authorization.
+Merchant 8GfxYRr4RWaFMVPaP2oRu8GKJM5WSLaHqN3mL2rcKV1j
+Item Jasmine tea
+Price VND 45000
+UTC day 2026-12-13
+SOL rate 1489354.388336499
+Observed 1797120000
+Lamports 30214434
+Issued 1797120781
+Expires 1797121081
+Signature 3nmti9CAny288fkp3gt5AAnFuqqLudBKR5JE8F9WzwsECGRQLznCbAXT49YqJtwsSTdpUqMgv5iBnBSvzDt9Madv

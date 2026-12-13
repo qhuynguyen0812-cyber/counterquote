@@ -1,4 +1,4 @@
-// Independent replay of two historical VND quotes. Node 20+ with no packages.
+// Independent replay of three historical VND quotes. Node 20+ with no packages.
 import assert from 'node:assert/strict'
 import { createPublicKey, verify } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -75,3 +75,4 @@ function replay(day, item, expectedLamports) {
 
 replay('2026-12-11', 'Coffee at the counter', 29877289n)
 replay('2026-12-12', 'Lotus tea', 30109201n)
+replay('2026-12-13', 'Jasmine tea', 30214434n)

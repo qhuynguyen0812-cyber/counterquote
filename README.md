@@ -2,9 +2,15 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
-**Try the buyer check first.** [Watch the wallet flow](https://youtu.be/fekkpQen5nQ) or install the APK and [paste a recorded quote](#test-the-buyer-without-a-wallet). A valid signature and an expired offer can appear together. Older samples also fall outside the two-day rate window. For a fresh offer, follow the [one-phone test](#check-a-quote-on-one-phone) with a test wallet once [today’s UTC rate](backend/rates/) is available.
+**[Install the APK](#install-the-reviewed-build)** and try one of these checks.
 
-**What was tested?** Camera scanning and message signing ran on an Android emulator with Fake Wallet. The [offline verifier](replay/check.mjs) reproduces two signed amounts and rejects ten edits. A physical Seeker has yet to be tested.
+| What you have | What to do | What to look for |
+|---|---|---|
+| One phone and a test wallet | [Sign a fresh quote and paste it back](#check-a-quote-on-one-phone) | The signature, daily price and five-minute window pass. Change one letter and the signature fails. |
+| A phone without a wallet | [Check a recorded quote](#test-the-buyer-without-a-wallet) | An authentic signature can survive an expired offer. |
+| Node 20+ | Run `node replay/check.mjs` from the repo root | Three signed prices match their saved daily rates. All 15 edits fail. No network required. |
+
+Camera scanning and message signing were tested on an Android emulator with Fake Wallet. A physical Seeker remains untested.
 
 ## Install the reviewed build
 
@@ -25,7 +31,7 @@ On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference o
 
 ## Check a quote on one phone
 
-Install the APK and a compatible wallet on an Android test device. An emulator with the [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) works. Only a message signature is needed. [Watch the wallet flow](https://youtu.be/fekkpQen5nQ).
+Install the APK and a compatible wallet on an Android test device. An emulator with the [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) works. Only a message signature is needed.
 
 1. Open **Merchant**, connect the test wallet and enter `Lotus tea` and `45000` VND. Choose **Preview quote**. Check the day and the rate, then choose **Sign price quote** and approve the message.
 2. Choose **Share signed text** and use **Copy** if your Android share sheet offers it. Return to **Buyer → Use signed text**, paste the full quote and tap **Check signed text**. With two devices, scan the merchant QR on the buyer phone instead.
@@ -35,11 +41,19 @@ Install the APK and a compatible wallet on an Android test device. An emulator w
 
 Scan the [coffee QR](screenshots/qr.png) from a second screen or paste the [signed text](replay/2026-12-11.txt) into **Buyer**. The signature should verify and the quote should say **Expired**. A valid signature can outlive the offer. Android only fetches rates for today and yesterday in UTC, so older samples also show **Reference unavailable · rate unconfirmed**. This is expected.
 
-### Why the same VND amount changed
+### Why 45,000 VND buys a different amount of SOL each day
 
-Two emulator runs used the same APK and a price of 45,000 VND. The [coffee](replay/2026-12-11.txt) was quoted at 29,877,289 lamports on [December 11](backend/rates/2026-12-11.json). The [tea](replay/2026-12-12.txt) was quoted at 30,109,201 lamports on [December 12](backend/rates/2026-12-12.json). The second quote required 231,912 more lamports because SOL was worth fewer dong at the next daily observation. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
+The seller kept the price at 45,000 VND across three emulator runs. As the reference value of one SOL fell, the quote rose by 337,145 lamports from the first day to the third. Follow an item to inspect the signed message or a date to check the stored rate.
 
-Run `node replay/check.mjs` from the repository root with Node 20+ to verify both historical examples offline. It checks the Ed25519 signatures against the embedded public keys, reads the two stored rates, recomputes the amounts with integer arithmetic and rejects five edits per quote. This checks the recorded messages against the saved data. It cannot establish merchant identity or confirm a payment.
+| UTC date | Item | Lamports | Change from previous day |
+|---|---|---:|---:|
+| [Dec 11](backend/rates/2026-12-11.json) | [Coffee at the counter](replay/2026-12-11.txt) | 29,877,289 | — |
+| [Dec 12](backend/rates/2026-12-12.json) | [Lotus tea](replay/2026-12-12.txt) | 30,109,201 | +231,912 |
+| [Dec 13](backend/rates/2026-12-13.json) | [Jasmine tea](replay/2026-12-13.txt) | 30,214,434 | +105,233 |
+
+[Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana). The December 13 quote used the midnight UTC chart point while the history endpoint lacked prices. During the five-minute window the buyer verified the original. Changing `Jasmine tea` to `Jasmine Tea` failed the signature check.
+
+Run `node replay/check.mjs` from the repository root with Node 20+ to repeat the three checks offline. The verifier checks each Ed25519 signature against its embedded public key, reads the corresponding daily rate, recomputes the lamports with integer arithmetic and rejects five edits per quote. It cannot establish merchant identity or confirm a payment.
 
 ## Build from source
 
