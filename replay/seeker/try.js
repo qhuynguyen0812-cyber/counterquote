@@ -1,0 +1,85 @@
+'use strict'
+const byId = id => document.getElementById(id)
+const originalText = "Counterquote v1\nPrice quote only. No payment authorization.\nMerchant 8GfxYRr4RWaFMVPaP2oRu8GKJM5WSLaHqN3mL2rcKV1j\nItem Jasmine tea\nPrice VND 45000\nUTC day 2026-12-13\nSOL rate 1489354.388336499\nObserved 1797120000\nLamports 30214434\nIssued 1797120781\nExpires 1797121081\nSignature 3nmti9CAny288fkp3gt5AAnFuqqLudBKR5JE8F9WzwsECGRQLznCbAXT49YqJtwsSTdpUqMgv5iBnBSvzDt9Madv"
+const editedText = originalText.replace('Item Jasmine tea\n', 'Item Jasmine Tea\n')
+const copyButton = byId('copy')
+const originalReason = byId('why').textContent
+const originalVerdict = byId('verdict').textContent
+let version = 0
+function selectQuote(edited) {
+  version++
+  byId('original').setAttribute('aria-pressed', String(!edited))
+  byId('edited').setAttribute('aria-pressed', String(edited))
+  byId('item').replaceChildren('Jasmine ')
+  const letter = document.createElement('em')
+  letter.textContent = edited ? 'T' : 't'
+  byId('item').append(letter, 'ea')
+  for (const qr of document.querySelectorAll('[data-choice]')) {
+    qr.hidden = qr.dataset.choice !== (edited ? 'edited' : 'original')
+    if (qr.hidden) qr.removeAttribute('id')
+    else qr.id = 'qr'
+  }
+  byId('verdict').textContent = edited ? 'Expected on Android · Invalid signature' : originalVerdict
+  byId('why').textContent = edited
+    ? 'Only t changed to T. The amount and signature stayed the same. The app should say “Invalid quote or signature”.'
+    : originalReason
+  byId('text').hidden = true
+  byId('text').value = edited ? editedText : originalText
+  copyButton.textContent = edited ? 'Copy edited text' : 'Copy original text'
+}
+byId('original').onclick = () => selectQuote(false)
+byId('edited').onclick = () => selectQuote(true)
+copyButton.onclick = async () => {
+  const selected = version
+  const box = byId('text')
+  try {
+    await navigator.clipboard.writeText(box.value)
+    if (version === selected) copyButton.textContent = 'Copied · Paste in Buyer'
+  } catch {
+    if (version !== selected) return
+    box.hidden = false
+    box.focus()
+    box.select()
+    copyButton.textContent = 'Select and copy the text below'
+  }
+}
+selectQuote(false)
+
+const display = (state, label, detail, url = '') => {
+  byId('result').dataset.status = state
+  byId('status').textContent = label
+  byId('detail').textContent = detail
+  byId('source').hidden = !url
+  if (url) byId('source').href = url
+  else byId('source').removeAttribute('href')
+}
+let checkedDay
+async function check() {
+  if (byId('retry').disabled) return
+  byId('retry').disabled = true
+  checkedDay = utcDay()
+  display('checking', 'Checking today’s reference…', '')
+  try {
+    const r = await readReference(fetch)
+    if (r.day !== utcDay()) throw Error('Day changed')
+    if (r.state === 'pending') {
+      display('pending', 'Daily file not found · ' + r.day + ' UTC',
+        'Try Buyer with the saved codes now. Recheck later before using Merchant.')
+    } else {
+      display('ready', 'Reference available · ' + r.day + ' UTC',
+        '45,000 VND → ' + r.amount.toLocaleString('en-US') + ' lamports. CoinGecko daily reference: ' + r.price + ' VND per SOL.', r.url)
+    }
+  } catch {
+    display('error', 'Reference unconfirmed', 'We could not verify today’s price. You can still test the two saved quotes in Buyer.')
+  } finally {
+    byId('retry').disabled = false
+  }
+}
+byId('retry').onclick = check
+function updateDay() {
+  if (!document.hidden && checkedDay !== utcDay()) check()
+}
+document.addEventListener('visibilitychange', updateDay)
+window.addEventListener('pageshow', updateDay)
+setInterval(updateDay, 1000)
+check()

@@ -2,7 +2,9 @@
 
 A merchant at a counter can price an item in VND or USD and show a signed SOL quote on their Android phone. The buyer scans the QR, sees which wallet signed it, and compares the exchange rate with a separate copy of the CoinGecko daily reference. Neither phone creates a payment transaction.
 
-**[Install the APK](#install-the-reviewed-build)** and try one of these checks.
+[Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk) · [Open the two QR codes and today's rate check](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/) · [Check the APK digest](#install-the-reviewed-build)
+
+**Start on the buyer phone.** Scan the two codes in order. The first quote is authentic but expired. In the second, only the case of one letter changed. The Android app should reject it. With only one phone, copy each example and paste it into **Buyer → Use signed text**.
 
 | What you have | What to do | What to look for |
 |---|---|---|
@@ -20,7 +22,9 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 `5361cbc043efd27d192592d6ad30ca638238642e39c009c411b5cc2cacd4efc3`
 
-**If the merchant preview is unavailable**, check the [dated files](backend/rates/) for today in UTC. You can still [verify an expired quote](#test-the-buyer-without-a-wallet) while the new observation is pending.
+**Before a fresh merchant test**, [check the public daily file](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/). The page reads the same UTC date as the APK and computes the expected lamports for 45,000 VND using integer arithmetic. Compare that figure with **Preview quote**. The archived QR codes keep their original amounts. Around midnight UTC the new file may still be pending, in which case you can try the saved codes first.
+
+The page only displays examples and checks the feed. Connect, sign and verify inside the Android app. The daily check sends the date to GitHub without wallet information. To test the calculation, missing files, rounding and UTC rollover offline, run `node --test replay/test-reference.cjs` with Node 20 or later.
 
 ## A coffee priced in dong
 
