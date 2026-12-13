@@ -11,26 +11,60 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-@lru_cache(maxsize=8)
-def daily_snapshot(day):
+BASE = "https://api.coingecko.com/api/v3/coins/solana/"
+
+
+def request_json(path):
     headers = {"User-Agent": "Counterquote/1.0", "Accept": "application/json"}
     if key := os.environ.get("COINGECKO_DEMO_API_KEY"):
         headers["x-cg-demo-api-key"] = key
-    url = ("https://api.coingecko.com/api/v3/coins/solana/history?localization=false"
-           + "&date=" + day.strftime("%d-%m-%Y"))
-    with urlopen(Request(url, headers=headers), timeout=12) as response:
-        payload = json.load(response, parse_float=Decimal)
+    with urlopen(Request(BASE + path, headers=headers), timeout=12) as response:
+        return json.load(response, parse_float=Decimal)
+
+
+def price_string(value):
+    if isinstance(value, bool) or not isinstance(value, (Decimal, int)):
+        raise ValueError("Expected a numeric SOL price")
+    price = Decimal(value)
+    if not price.is_finite() or price <= 0:
+        raise ValueError("Invalid daily price")
+    # The Android verifier reads plain decimal strings of at most 24 digits.
+    digits = price.as_tuple()
+    if price.adjusted() >= 18 or digits.exponent < -18 or len(digits.digits) + max(digits.exponent, 0) > 24:
+        raise ValueError("Price outside Android precision")
+    return format(price, "f")
+
+
+def midnight_price(currency, observed):
+    # A daily chart can end with a live point. Never select by array position.
+    path = f"market_chart?vs_currency={currency}&days=90&interval=daily"
+    data = request_json(path)
+    matches = [value for stamp, value in data["prices"]
+               if type(stamp) is int and stamp == observed * 1000]
+    if len(matches) != 1:
+        raise ValueError("Expected one exact 00:00 UTC price for " + currency)
+    return price_string(matches[0])
+
+
+@lru_cache(maxsize=8)
+def daily_snapshot(day):
+    if day > datetime.now(timezone.utc).date():
+        raise ValueError("Future reference date")
+    observed = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp())
+    payload = request_json("history?localization=false&date=" + day.strftime("%d-%m-%Y"))
     if payload["id"] != "solana":
         raise ValueError("Unexpected asset")
-    prices = {}
-    for currency in ("usd", "vnd"):
-        price = Decimal(payload["market_data"]["current_price"][currency])
-        if not price.is_finite() or price <= 0:
-            raise ValueError("Invalid daily price")
-        prices[currency.upper()] = format(price, "f")
+    # At rollover the history endpoint can return metadata before prices.
+    # Use a single endpoint for the pair. Request failures still propagate.
+    if payload.get("market_data") is None:
+        prices = {k.upper(): midnight_price(k, observed) for k in ("usd", "vnd")}
+        endpoint = "market_chart"
+    else:
+        current = payload["market_data"]["current_price"]
+        prices = {k.upper(): price_string(current[k]) for k in ("usd", "vnd")}
+        endpoint = "history"
     return {"asset": "solana", "source": "CoinGecko", "day": day.isoformat(),
-            "observedAt": int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp()),
-            "prices": prices}
+            "observedAt": observed, "prices": prices, "endpoint": endpoint}
 
 
 class Handler(BaseHTTPRequestHandler):

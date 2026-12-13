@@ -14,6 +14,8 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 `5361cbc043efd27d192592d6ad30ca638238642e39c009c411b5cc2cacd4efc3`
 
+**If the merchant preview is unavailable**, check the [dated files](backend/rates/) for today in UTC. You can still [verify an expired quote](#test-the-buyer-without-a-wallet) while the new observation is pending.
+
 ## A coffee priced in dong
 
 On December 11 the merchant entered 45,000 VND. At CoinGecko's daily reference of 1,506,160.753036886 VND per SOL, the offer came to 29,877,289 lamports. The wallet signed the offer, and the buyer scanned the same QR within its five-minute lifetime. These are screenshots of the installable APK on an Android emulator. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
@@ -31,7 +33,7 @@ Install the APK and a compatible wallet on an Android test device. An emulator w
 
 ### Test the buyer without a wallet
 
-Scan the [coffee QR](screenshots/qr.png) from a second screen or paste the [signed text](replay/2026-12-11.txt) into **Buyer**. The signature should verify and the quote should say **Expired**. A valid signature can outlive the offer. Android only fetches rates for today and yesterday in UTC, so older samples also show **Reference unavailable · rate unconfirmed**. This is expected. If today's file has yet to appear in the [daily feed](backend/rates/), try this buyer check first and retry the merchant preview once the file appears.
+Scan the [coffee QR](screenshots/qr.png) from a second screen or paste the [signed text](replay/2026-12-11.txt) into **Buyer**. The signature should verify and the quote should say **Expired**. A valid signature can outlive the offer. Android only fetches rates for today and yesterday in UTC, so older samples also show **Reference unavailable · rate unconfirmed**. This is expected.
 
 ### Why the same VND amount changed
 
@@ -45,11 +47,13 @@ Use JDK 21 and the Android SDK with platform 37. Run `./gradlew :app:testDebugUn
 
 ## How CoinGecko API is used
 
-Both phones independently fetch a UTC-dated reference from this project's public [rate feed](backend/rates/). The Python backend requests the CoinGecko SOL history endpoint, verifies the asset and publishes the original USD and VND decimal prices. The app contains no CoinGecko API key. The five-minute time limit applies to the merchant's offer. Its conversion uses the daily snapshot and may differ from a live execution price. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
+Both phones independently fetch a UTC-dated reference from this project's public [rate feed](backend/rates/). The Python backend checks CoinGecko’s [SOL history](https://docs.coingecko.com/reference/coins-id-history) first. Just after midnight UTC, history can return the asset without prices. In that case the backend reads [daily chart data](https://docs.coingecko.com/reference/coins-id-market-chart) for both USD and VND. Each series must have exactly one point at 00:00:00 UTC on the requested date. The last row can be a live tick, so choosing it by position would give the buyer the wrong reference.
+
+The feed keeps the first published snapshot for each day. CoinGecko can subsequently revise historical data. Each phone checks the same dated file, so the buyer can detect a changed quote but still relies on the publisher for the reference. The app contains no CoinGecko API key. The five-minute time limit applies to the merchant's offer. Its conversion uses the daily snapshot and may differ from a live execution price. [Data provided by CoinGecko](https://www.coingecko.com/en/coins/solana).
 
 The scheduled GitHub workflow checks for new snapshots several times a day and publishes each available date once. A quote spanning midnight remains checkable against its original date. If today's snapshot is unavailable, the merchant cannot issue a quote for that day. The buyer can still check the signature and expiry of a received quote and sees when its price could not be independently confirmed.
 
-For local development, see [.env.example](.env.example). Run `python backend/rates.py`, use `adb reverse tcp:8765 tcp:8765` with the test device, and build with `-Pcounterquote.rateOrigin=http://127.0.0.1:8765`. The optional Demo API key stays on the backend.
+Run `python -m unittest discover -s backend` to check the date selection, price precision and missing data behavior offline. For local development, see [.env.example](.env.example). Run `python backend/rates.py`, use `adb reverse tcp:8765 tcp:8765` with the test device, and build with `-Pcounterquote.rateOrigin=http://127.0.0.1:8765`. The optional Demo API key stays on the backend.
 
 ## How Solana Mobile is used
 
