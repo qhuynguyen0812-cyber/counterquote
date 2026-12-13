@@ -7,7 +7,7 @@ A merchant at a counter can price an item in VND or USD and show a signed SOL qu
 | What you have | What to do | What to look for |
 |---|---|---|
 | One phone and a test wallet | [Sign a fresh quote and paste it back](#check-a-quote-on-one-phone) | The signature, daily price and five-minute window pass. Change one letter and the signature fails. |
-| A phone without a wallet | [Check a recorded quote](#test-the-buyer-without-a-wallet) | An authentic signature can survive an expired offer. |
+| A phone without a wallet | [Scan two saved quotes](#test-the-buyer-without-a-wallet) | One expired offer has a valid signature. Changing a single letter breaks it. |
 | Node 20+ | Run `node replay/check.mjs` from the repo root | Three signed prices match their saved daily rates. All 15 edits fail. No network required. |
 
 Camera scanning and message signing were tested on an Android emulator with Fake Wallet. A physical Seeker remains untested.
@@ -39,7 +39,16 @@ Install the APK and a compatible wallet on an Android test device. An emulator w
 
 ### Test the buyer without a wallet
 
-Scan the [coffee QR](screenshots/qr.png) from a second screen or paste the [signed text](replay/2026-12-11.txt) into **Buyer**. The signature should verify and the quote should say **Expired**. A valid signature can outlive the offer. Android only fetches rates for today and yesterday in UTC, so older samples also show **Reference unavailable · rate unconfirmed**. This is expected.
+Open one card at a time on a second screen. In the Android app, choose **Buyer → Scan QR code**. Both codes contain text only. The first is a quote signed by a test wallet. The second is a deliberately altered copy. You can try them without connecting a wallet or approving anything.
+
+| Scan | Expected result |
+|---|---|
+| [1 · Original — Jasmine tea](replay/jasmine-original.png) | **Merchant signature verified** and **Expired**. The quote converts 45,000 VND to 30,214,434 lamports. |
+| [2 · Edited — Jasmine Tea](replay/jasmine-edited.png) | **Invalid quote or signature.** Only the lowercase \`t\` changed to \`T\`. The price, timestamps and signature are identical. |
+
+The [original text](replay/2026-12-13.txt) expired on 13 December 2026 at 00:18:01 UTC. **Expired** tells you when the offer ended. The signature still tells you whether the text changed. The app fetches only today’s and yesterday’s UTC rates. An older quote can also show **Reference unavailable · rate unconfirmed**.
+
+**If the scan fails**, enlarge the code to at least 300 px and include the full white border. On one phone, copy all 12 lines of the original text. Choose **Buyer → Use signed text**, paste, then tap **Check signed text**. Change the item to \`Jasmine Tea\` and check again.
 
 ### Why 45,000 VND buys a different amount of SOL each day
 

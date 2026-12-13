@@ -67,6 +67,12 @@ function replay(day, item, expectedLamports) {
   assert.ok(Number.isSafeInteger(issued))
   assert.equal(new Date(issued * 1000).toISOString().slice(0, 10), day)
   assert.equal(expires, issued + 300)
+  if (item === 'Jasmine tea') {
+    const edited = message.replace('Item Jasmine tea\n', 'Item Jasmine Tea\n')
+    assert.notEqual(edited, message)
+    assert.equal(signed(edited), false, 'The edited QR must fail verification')
+    console.log('Jasmine tea → Jasmine Tea | single-letter edit rejected')
+  }
   for (const line of [3, 4, 6, 8, 10]) {
     assert.equal(signed(message.replace(lines[line], lines[line] + '1')), false)
   }
