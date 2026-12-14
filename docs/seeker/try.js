@@ -63,18 +63,54 @@ copyButton.onclick = async () => {
 }
 selectQuote(false)
 
-const display = (state, label, detail, url = '') => {
+const amount = byId('amount')
+const fiat = byId('fiat')
+const examples = {VND: '45000', USD: '2.50'}
+let current
+let checkedDay
+
+function display(state, label, detail, url = '', sol = '') {
   byId('result').dataset.status = state
   byId('status').textContent = label
   byId('detail').textContent = detail
+  byId('sol').hidden = !sol
+  byId('sol').textContent = sol
   byId('source').hidden = !url
+  amount.setAttribute('aria-invalid', String(state === 'input'))
   if (url) byId('source').href = url
   else byId('source').removeAttribute('href')
 }
-let checkedDay
+
+function preview() {
+  if (!current) return
+  if (current.day !== utcDay()) return check()
+  const {snapshot, day, url} = current
+  const currency = fiat.value
+  try {
+    const units = referenceAt(snapshot, day, currency, amount.value)
+    display('ready', 'Merchant preview · ' + day + ' UTC',
+      units.toLocaleString('en-US') + ' lamports. CoinGecko daily rate: ' +
+      snapshot.prices[currency] + ' ' + currency + ' per SOL.', url, formatSol(units) + ' SOL')
+  } catch (err) {
+    display('input', 'Check the ' + currency + ' price', err.message)
+  }
+}
+
+amount.oninput = () => {
+  examples[fiat.value] = amount.value
+  preview()
+}
+fiat.onchange = () => {
+  amount.value = examples[fiat.value]
+  preview()
+}
+fiat.value = 'VND'
+amount.value = examples.VND
+
 async function check() {
   if (byId('retry').disabled) return
   byId('retry').disabled = true
+  current = undefined
   checkedDay = utcDay()
   display('checking', 'Checking today’s reference…', '')
   try {
@@ -84,8 +120,8 @@ async function check() {
       display('pending', 'Daily file not found · ' + r.day + ' UTC',
         'Try Buyer with the saved codes now. Recheck later before using Merchant.')
     } else {
-      display('ready', 'Reference available · ' + r.day + ' UTC',
-        '45,000 VND → ' + r.amount.toLocaleString('en-US') + ' lamports. CoinGecko daily reference: ' + r.price + ' VND per SOL.', r.url)
+      current = r
+      preview()
     }
   } catch {
     display('error', 'Reference unconfirmed', 'We could not verify today’s price. You can still test the two saved quotes in Buyer.')

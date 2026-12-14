@@ -29,6 +29,13 @@ button:disabled{opacity:.65;cursor:wait}
 .check{border-top:1px solid #bfd1c9;padding-top:22px}
 .check p{font-size:15px;color:var(--muted);margin-top:10px}
 .check button{padding:6px 12px;font-size:14px}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) 102px;gap:12px;margin:14px 0}
+.inputs label{color:var(--muted);font-weight:600;font-size:14px}
+.inputs input,.inputs select{display:block;width:100%;min-width:0;margin-top:4px;background:var(--paper);font:600 17px/1.4 system-ui;color:var(--ink);border:1px solid #86a29d;border-radius:8px;padding:10px;height:46px}
+.inputs [aria-invalid=true]{border-color:#963d11}
+#result[data-status=input]{background:#fbe8c9}
+#sol{display:block;font-weight:750;font-size:clamp(21px,3vw,29px);line-height:1.25;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+#status{font-size:14px}
 #result{padding:16px 18px;background:#deeae3;border-radius:12px;margin-top:14px;overflow-wrap:anywhere}
 #result[data-status=ready]{background:#d7ecdf}
 #result[data-status=error],#result[data-status=pending]{background:#fbe8c9}
@@ -58,7 +65,7 @@ footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-siz
 @media(max-width:760px){body{max-width:520px;padding-inline:16px}main,.intro{display:flex;flex-direction:column;gap:0}main{margin:26px 0}.intro{display:contents}.ticket{order:1;width:100%;padding:16px}.check{order:2;margin-top:28px;width:100%}.actions{gap:13px;margin:17px 0 22px}.lead{font-size:16px}.ticket h2{font-size:26px}.ticket .price{font-size:19px}header{padding:16px 0}.brand{font-size:19px}header a{font-size:13px}}
 @media(max-width:365px){body{padding-inline:10px}.ticket{padding:9px}.ticket h2{font-size:23px}.ticket .price{font-size:17px}h1{font-size:36px}.actions{font-size:14px}.solid{padding:9px}}
 </style>
-<script defer src="reference.js"></script><script defer src="archive.js"></script><script defer src="try.js?v=2"></script>
+<script defer src="reference.js?v=3"></script><script defer src="archive.js"></script><script defer src="try.js?v=3"></script>
 <noscript><style>.actions+.check,.switch,#copy,.lead{display:none}noscript p{margin:14px 0;max-width:44ch;color:var(--muted)}.ticket .fallback{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}</style></noscript>
 </head>
 <body>
@@ -71,9 +78,14 @@ footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-siz
 <noscript><p>JavaScript is off. Open <b>Buyer → Scan QR code</b> in the Android app and scan the two saved quotes below. Browser checks and the daily price require JavaScript.</p></noscript>
 <div class="actions"><a class="solid" href="https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk">Download APK ↓</a><a href="https://github.com/qhuynguyen0812-cyber/counterquote#install-the-reviewed-build">Verify the build</a></div>
 <section class="check" aria-labelledby="live"><div class="row"><h2 id="live">Try a fresh quote</h2><button id="retry">Recheck</button></div>
-<div id="result" aria-live="polite"><b id="status">Checking today’s reference…</b><p id="detail"></p><a id="source" hidden>Open the reference file ↗</a></div>
-<p>On <b>Merchant</b>, connect a devnet test wallet, preview <b>45,000 VND</b> and compare the lamports. Approve only a price message. Check it on Buyer within five minutes of preview.</p>
-<p>The daily reference is shared by the app and this page. A successful check here does not test your phone’s connection or wallet.</p>
+<div class="inputs">
+<label for="amount">Item price<input id="amount" inputmode="decimal" autocomplete="off" spellcheck="false" value="45000" aria-describedby="hint"></label>
+<label for="fiat">Currency<select id="fiat" autocomplete="off"><option>VND</option><option>USD</option></select></label>
+</div>
+<p id="hint">Try 45000 VND or 2.50 USD. Each currency keeps its own example. Prices you enter stay on this page.</p>
+<div id="result" aria-live="polite"><b id="status">Checking today’s reference…</b><strong id="sol" hidden></strong><p id="detail"></p><a id="source" hidden>Open the reference file ↗</a></div>
+<p>On <b>Merchant</b>, connect a devnet test wallet and enter the same price and currency. Tap <b>Preview quote</b> and compare the SOL amount above with the phone. Sign only a price message. Check it in Buyer within five minutes of preview.</p>
+<p>Both use the same CoinGecko daily rate. This page checks the calculation only. The saved QR codes keep their original price.</p>
 </section></section>
 <section class="ticket" aria-label="Recorded Android quote">
 <div class="switch" role="group" aria-label="Select a QR code"><button aria-pressed="true" id="original">1 · Original</button><button aria-pressed="false" id="edited">2 · Edit one letter</button></div>
