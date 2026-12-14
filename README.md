@@ -22,7 +22,7 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 `5361cbc043efd27d192592d6ad30ca638238642e39c009c411b5cc2cacd4efc3`
 
-**Before a fresh merchant test**, [check the public daily file](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/). The page reads the same UTC date as the APK and computes the expected lamports for 45,000 VND using integer arithmetic. Compare that figure with **Preview quote**. The archived QR codes keep their original amounts. Around midnight UTC the new file may still be pending, in which case you can try the saved codes first.
+**Before a fresh merchant test**, [check the public daily file](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/). Enter the same item price and currency on the page and in **Merchant**. Try `45000` VND, then `2.50` USD. Compare the SOL shown on the page with **Preview quote** on the phone. The page calculates the exact lamports locally and places the decimal point nine digits from the right, as the app does. Only the date goes into the rate request. The two currencies remember separate amounts until you reload. The archived QR codes keep their original amounts. Around midnight UTC the new file may still be pending, in which case you can try the saved codes first.
 
 **Check a sample without installing anything.** On the [QR page](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/), switch between **Original** and **Edit one letter**. Each switch runs Ed25519 verification in the browser over the same UTF-8 text you can copy into Buyer. The original signature verifies even though the quote expired. Changing the case of the letter t breaks the signature. If your browser lacks Ed25519 support, scan with Android or run the Node replay below.
 

@@ -1,7 +1,7 @@
 // Run node --test replay/test-reference.cjs. No network access required.
 const {test} = require('node:test')
 const assert = require('node:assert/strict')
-const {referenceAt, readReference} = require('./seeker/reference.js')
+const {referenceAt, readReference, formatSol} = require('./seeker/reference.js')
 const ref = require('../backend/rates/2026-12-13.json')
 const day = () => ref.day
 for (const [date, price] of [['2026-12-11', 29877289n], ['2026-12-12', 30109201n], ['2026-12-13', 30214434n]]) {
@@ -43,4 +43,46 @@ test('do not show a stale success over UTC midnight', async () => {
   let n = 0
   await assert.rejects(readReference(async () => ({status: 200, json: async () => ref}),
     () => n++ ? '2026-12-14' : day()), /UTC day changed/)
+})
+
+const daily = require('../backend/rates/2026-12-14.json')
+const price = (currency, value) => referenceAt(daily, daily.day, currency, value)
+test('compare the number shown by Android in both supported currencies', () => {
+  assert.equal(formatSol(price('VND', '45000')), '0.030039016')
+  assert.equal(formatSol(price('USD', '2.50')), '0.043532914')
+  assert.equal(price('VND', '45000.00'), price('VND', '45000'))
+  assert.equal(price('USD', '2.50'), price('USD', '02.5'))
+  assert.equal(price('USD', '0.01'), 174132n)
+})
+test('format SOL without dropping lamports above the Number precision limit', () => {
+  assert.equal(formatSol(price('USD', '1000000000')), '17413165.622503149')
+  assert.equal(formatSol(1n), '0.000000001')
+  assert.equal(formatSol(1000000000n), '1')
+  assert.equal(formatSol(12340000000n), '12.34')
+})
+test('use the selected price and round half a lamport up once', () => {
+  const at = USD => referenceAt({...ref, prices: {...ref.prices, USD}}, day(), 'USD', '0.01')
+  assert.equal(at('4000000'), 3n)
+  assert.equal(at('4000000.0000000000000001'), 2n)
+  assert.throws(() => at('20000001'), /out of range/)
+})
+test('honor Merchant currency, price limit and whole dong rules', () => {
+  assert.throws(() => price('GBP', '1'))
+  assert.throws(() => price('VND', '1.01'), /whole/)
+  assert.throws(() => price('VND', '0.50'), /whole/)
+  for (const value of ['', '0', '0.00', '-1', '1e4', ' 12', '1.', '.5', '10,50',
+    '45,000', '4.123', '1000000000.01', '1000000001', '00000000001', 23, null]) {
+    assert.throws(() => price('USD', value), String(value))
+  }
+})
+test('reusing the downloaded snapshot does not send input or change the daily price', async () => {
+  let calls = 0
+  const ref = await readReference(async url => {
+    calls++
+    assert.ok(url.endsWith('/2026-12-14.json'))
+    return {status: 200, json: async () => daily}
+  }, () => daily.day)
+  assert.equal(referenceAt(ref.snapshot, ref.day, 'USD', '1.23'), 21418194n)
+  assert.equal(referenceAt(ref.snapshot, ref.day, 'VND', '45000'), ref.amount)
+  assert.equal(calls, 1)
 })
