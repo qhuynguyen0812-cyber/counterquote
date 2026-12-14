@@ -24,7 +24,9 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 **Before a fresh merchant test**, [check the public daily file](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/). The page reads the same UTC date as the APK and computes the expected lamports for 45,000 VND using integer arithmetic. Compare that figure with **Preview quote**. The archived QR codes keep their original amounts. Around midnight UTC the new file may still be pending, in which case you can try the saved codes first.
 
-The page only displays examples and checks the feed. Connect, sign and verify inside the Android app. The daily check sends the date to GitHub without wallet information. To test the calculation, missing files, rounding and UTC rollover offline, run `node --test replay/test-reference.cjs` with Node 20 or later.
+**Check a sample without installing anything.** On the [QR page](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/), switch between **Original** and **Edit one letter**. Each switch runs Ed25519 verification in the browser over the same UTF-8 text you can copy into Buyer. The original signature verifies even though the quote expired. Changing the case of the letter t breaks the signature. If your browser lacks Ed25519 support, scan with Android or run the Node replay below.
+
+This local check verifies only the signature against the embedded key. It cannot identify a seller, establish a fair price or confirm a payment. It never sends the sample to a server. Connect and sign in the Android app. The daily check sends the date to GitHub without wallet information. To test the calculation, missing files, rounding and UTC rollover offline, run `node --test replay/test-reference.cjs replay/test-archive.cjs` with Node 20 or later.
 
 ## A coffee priced in dong
 

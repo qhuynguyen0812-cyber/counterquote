@@ -6,6 +6,23 @@ const copyButton = byId('copy')
 const originalReason = byId('why').textContent
 const originalVerdict = byId('verdict').textContent
 let version = 0
+async function checkSample(text, selected) {
+  const proof = byId('proof')
+  proof.hidden = false
+  proof.dataset.proof = 'checking'
+  proof.textContent = 'Checking the signature locally…'
+  let result = 'unavailable'
+  try { result = await Archive.check(text) } catch { /* offline or older browser */ }
+  // A slow check must never label the other QR after the selection changes.
+  if (selected !== version) return
+  proof.dataset.proof = result
+  proof.textContent = {
+    valid: 'Browser check · Valid Ed25519 signature',
+    invalid: 'Browser check · Signature mismatch',
+    malformed: 'Sample unreadable. Try the Android app.',
+    unavailable: 'No browser verification here. Check in the Android app.'
+  }[result]
+}
 function selectQuote(edited) {
   version++
   byId('original').setAttribute('aria-pressed', String(!edited))
@@ -25,6 +42,7 @@ function selectQuote(edited) {
     : originalReason
   byId('text').hidden = true
   byId('text').value = edited ? editedText : originalText
+  checkSample(byId('text').value, version)
   copyButton.textContent = edited ? 'Copy edited text' : 'Copy original text'
 }
 byId('original').onclick = () => selectQuote(false)
