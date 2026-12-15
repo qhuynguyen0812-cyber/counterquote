@@ -4,7 +4,7 @@ A merchant at a counter can price an item in VND or USD and show a signed SOL qu
 
 [Download the Android APK](https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk) · [Open the two QR codes and today's rate check](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/) · [Check the APK digest](#install-the-reviewed-build)
 
-**Start on the buyer phone.** Scan the two codes in order. The first quote is authentic but expired. In the second, only the case of one letter changed. The Android app should reject it. With only one phone, copy each example and paste it into **Buyer → Use signed text**.
+**Start on the buyer phone.** Scan the two codes in order. The first quote is authentic but expired. In the second, only the case of one letter changed. The Android app should reject it. On 15 December, the released APK also showed **Reference unavailable** for the original because Buyer looks up only today and yesterday UTC. [Compare the Android results](replay/android-check.md) or [replay the final second and check the archived amount](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/#replay). With only one phone, copy each example and paste it into **Buyer → Use signed text**.
 
 | What you have | What to do | What to look for |
 |---|---|---|
@@ -26,7 +26,7 @@ Android 8 or later. The contest build uses a development signing certificate and
 
 **Check a sample without installing anything.** On the [QR page](https://qhuynguyen0812-cyber.github.io/counterquote/seeker/), switch between **Original** and **Edit one letter**. Each switch runs Ed25519 verification in the browser over the same UTF-8 text you can copy into Buyer. The original signature verifies even though the quote expired. Changing the case of the letter t breaks the signature. If your browser lacks Ed25519 support, scan with Android or run the Node replay below.
 
-This local check verifies only the signature against the embedded key. It cannot identify a seller, establish a fair price or confirm a payment. It never sends the sample to a server. Connect and sign in the Android app. The daily check sends the date to GitHub without wallet information. To test the calculation, missing files, rounding and UTC rollover offline, run `node --test replay/test-reference.cjs replay/test-archive.cjs` with Node 20 or later.
+The local signature check uses the embedded key. The clock replay separately compares the original amount against a bundled copy of the dated CoinGecko file. It cannot identify a seller, establish a fair price or confirm a payment. It never sends the sample to a server. Connect and sign in the Android app. The daily check sends the date to GitHub without wallet information. To test the calculation, missing files, rounding and UTC rollover offline, run `node --test replay/test-reference.cjs replay/test-archive.cjs replay/test-window.cjs` with Node 20 or later.
 
 ## A coffee priced in dong
 

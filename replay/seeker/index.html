@@ -64,8 +64,24 @@ footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-siz
 @media(max-width:930px){main{gap:26px;grid-template-columns:minmax(0,1fr) 365px}body{padding-inline:20px}}
 @media(max-width:760px){body{max-width:520px;padding-inline:16px}main,.intro{display:flex;flex-direction:column;gap:0}main{margin:26px 0}.intro{display:contents}.ticket{order:1;width:100%;padding:16px}.check{order:2;margin-top:28px;width:100%}.actions{gap:13px;margin:17px 0 22px}.lead{font-size:16px}.ticket h2{font-size:26px}.ticket .price{font-size:19px}header{padding:16px 0}.brand{font-size:19px}header a{font-size:13px}}
 @media(max-width:365px){body{padding-inline:10px}.ticket{padding:9px}.ticket h2{font-size:23px}.ticket .price{font-size:17px}h1{font-size:36px}.actions{font-size:14px}.solid{padding:9px}}
+#replay{margin-top:22px;padding:17px 18px;background:#fffef9;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+#replay p,#replay a,#replay dl,#replay label{font-size:14px}
+#replay p{color:var(--muted);margin:6px 0 12px}
+#replay h2{font:700 18px/1.25 system-ui;letter-spacing:-.45px;margin:0}
+#replay label{font-weight:650}
+#moment{width:100%;padding:9px 6px;background:white;color:inherit;font:inherit;font-size:16px;border:1px solid #86a29d;border-radius:8px;margin-top:5px}
+#replay dl{margin:0}
+#replay dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:6px 0;border-block-start:1px dashed var(--line)}
+#replay dd{font-weight:700;margin:0}
+#replay #when{font-variant-numeric:tabular-nums;margin:9px 0}
+#window-state{color:#943811}
+#window-state[data-open=true]{color:var(--green)}
+#replay details{border-top:1px solid var(--line);margin-bottom:9px}
+#replay summary{cursor:pointer;padding:10px 0;font-weight:650;font-size:15px}
+#price-replay{font-size:21px;font-variant-numeric:tabular-nums}
+@media(max-width:400px){#replay{padding:12px}#moment{font-size:14px}}
 </style>
-<script defer src="reference.js?v=3"></script><script defer src="archive.js"></script><script defer src="try.js?v=3"></script>
+<script defer src="reference.js?v=3"></script><script defer src="archive.js"></script><script defer src="window.js?v=1"></script><script defer src="try.js?v=4"></script>
 <noscript><style>.actions+.check,.switch,#copy,.lead{display:none}noscript p{margin:14px 0;max-width:44ch;color:var(--muted)}.ticket .fallback{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}</style></noscript>
 </head>
 <body>
@@ -74,7 +90,7 @@ footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-siz
 <section class="intro">
 <span class="label">Android 8+ &nbsp; / &nbsp; Devnet</span>
 <h1>Can you spot the edited quote?</h1>
-<p class="lead">In Counterquote, open <b>Buyer → Scan QR code</b>. Scan the original, then the edit. Switch samples to check each signature in your browser. On one phone, copy the text and choose <b>Buyer → Use signed text</b>.</p>
+<p class="lead">In the Android app, open <b>Buyer → Scan QR code</b>. Scan the original, then the edit. Switch samples to check each signature in your browser. On one phone, copy the text and choose <b>Buyer → Use signed text</b>.</p>
 <noscript><p>JavaScript is off. Open <b>Buyer → Scan QR code</b> in the Android app and scan the two saved quotes below. Browser checks and the daily price require JavaScript.</p></noscript>
 <div class="actions"><a class="solid" href="https://raw.githubusercontent.com/qhuynguyen0812-cyber/counterquote/v1.0.0-seeker/downloads/Counterquote.apk">Download APK ↓</a><a href="https://github.com/qhuynguyen0812-cyber/counterquote#install-the-reviewed-build">Verify the build</a></div>
 <section class="check" aria-labelledby="live"><div class="row"><h2 id="live">Try a fresh quote</h2><button id="retry">Recheck</button></div>
@@ -93,11 +109,35 @@ footer{border-top:1px solid #bfd1c9;padding-top:16px;color:var(--muted);font-siz
 <span class="date">13 Dec 2026 UTC &nbsp;·&nbsp; Archived</span>
 <img data-choice="original" id="qr" width="730" style="height:auto" src="jasmine-original.png" alt="Original signed price for Jasmine tea">
 <img data-choice="edited" hidden width="730" style="height:auto" src="jasmine-edited.png" alt="Edited price text for Jasmine Tea">
-<div class="dash" aria-live="polite"><h3 id="verdict">Expected on Android · Verified, expired</h3><p id="why">30,214,434 lamports. The five-minute offer expired on 13 Dec. The signature verifies the text. You still need to confirm who owns the wallet.</p></div>
+<div class="dash" aria-live="polite"><h3 id="verdict">Expected on Android · Verified, expired</h3><p id="why">Scroll below the merchant address. Buyer shows “Expired” and “Reference unavailable” because the 13 Dec quote is older than yesterday UTC. Check who owns the signing address separately.</p></div>
 <p id="proof" role="status" aria-live="polite" hidden></p>
 <noscript><div class="fallback"><h3>Edited sample · Jasmine Tea</h3><img data-choice="fallback" width="730" style="height:auto" src="jasmine-edited.png" alt="Edited quote with an uppercase T"><p>Only the case of one letter changed. Android should reject the signature.</p></div></noscript>
 <button id="copy">Copy original text</button>
 <textarea aria-label="Recorded quote text" id="text" readonly hidden></textarea>
+<section id="replay" aria-labelledby="replay-title" hidden>
+<h2 id="replay-title">Why is the rate unconfirmed?</h2>
+<p id="replay-note" role="status"></p>
+<div id="steps" hidden>
+<label for="moment">Time since preview</label>
+<select id="moment" autocomplete="off">
+<option value="-1">1 second before issue</option>
+<option value="299">4 min 59 sec · last valid second</option>
+<option value="300">5 min · offer expires</option>
+<option value="86400">1 day · next UTC date</option>
+<option value="172800" selected>2 days · outside date range</option>
+</select>
+<div aria-live="polite" aria-atomic="true">
+<p id="when"></p>
+<dl><div><dt>Offer</dt><dd id="window-state"></dd></div><div><dt>Android rate lookup</dt><dd id="range-state"></dd></div></dl>
+<p id="clock-explanation"></p></div>
+<details><summary>Replay the archived rate</summary>
+<strong id="price-replay"></strong>
+<p id="formula"></p>
+<p><a href="https://github.com/qhuynguyen0812-cyber/counterquote/blob/44e80ef73bc1c01398e3cad6895bf4be4744ab89/backend/rates/2026-12-13.json">13 Dec rate file ↗</a><br><a href="https://www.coingecko.com/en/coins/solana">Data provided by CoinGecko ↗</a></p>
+</details>
+</div>
+<a href="https://github.com/qhuynguyen0812-cyber/counterquote/blob/main/replay/android-check.md">What the released APK showed ↗</a>
+</section>
 </section>
 </main>
 <footer><span>Test quotes only. Scanning moves no funds.</span><a href="https://www.coingecko.com/en/coins/solana">Data provided by CoinGecko ↗</a><a href="https://github.com/qhuynguyen0812-cyber/counterquote/tree/main/replay">Replay evidence ↗</a></footer>
