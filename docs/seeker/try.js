@@ -5,9 +5,55 @@ const editedText = originalText.replace('Item Jasmine tea\n', 'Item Jasmine Tea\
 const copyButton = byId('copy')
 const originalReason = byId('why').textContent
 const originalVerdict = byId('verdict').textContent
+
+let currentProof = 'checking'
+let currentQuote = ''
+function refreshReplay(text, proof) {
+  currentQuote = text
+  currentProof = proof
+  const panel = byId('replay')
+  panel.hidden = false
+  byId('steps').hidden = true
+  byId('replay-title').textContent = proof === 'valid' ? 'Why is the rate unconfirmed?' : 'Can Buyer check this price?'
+  const note = byId('replay-note')
+  note.textContent = 'Checking the original…'
+  if (proof === 'checking') return
+  if (proof !== 'valid') {
+    note.textContent = proof === 'invalid'
+      ? 'Buyer stops at the signature. Switch to Original to replay its clock and price.'
+      : 'Signature unavailable. Try Buyer on Android or the Node replay.'
+    return
+  }
+  try {
+    const seconds = Number(byId('moment').value)
+    const view = ReceiptReplay.inspect(text, proof, seconds)
+    if (view.state !== 'matched') throw Error('Mismatch')
+    byId('steps').hidden = false
+    byId('when').textContent = view.stamp.slice(0, 10) + ' · ' + view.stamp.slice(11, 19) + ' UTC'
+    byId('window-state').textContent = view.time
+    byId('window-state').dataset.open = String(view.time === 'Within 5 minutes')
+    byId('range-state').textContent = view.inLookup ? 'In date range' : 'Outside date range'
+    byId('price-replay').textContent = view.count.toLocaleString('en-US') + ' lamports'
+    byId('formula').textContent = '45,000 VND ÷ ' + view.price + ' VND per SOL × 1 billion, rounded to the nearest lamport. The stored price and amount both match the signed message.'
+    const explanation = byId('clock-explanation')
+    explanation.textContent = !view.inLookup
+      ? 'Buyer skips a rate older than yesterday UTC. The archive below can still reproduce the amount.'
+      : seconds < 0 ? 'The phone clock is earlier than the signed issue time.'
+      : seconds === 299 ? 'One second left. Buyer can request the 13 Dec rate. The result still depends on the server.'
+      : 'The offer has ended. Buyer can still request the 13 Dec rate through the end of 14 Dec UTC.'
+    note.textContent = 'Move the simulated phone clock. The original signature stays valid.'
+  } catch {
+    byId('steps').hidden = true
+    note.textContent = 'Could not reproduce the amount from the archived rate. See the original files.'
+  }
+}
+byId('moment').onchange = () => refreshReplay(currentQuote, currentProof)
+byId('moment').value = '172800'
+
 let version = 0
 async function checkSample(text, selected) {
   const proof = byId('proof')
+  refreshReplay(text, 'checking')
   proof.hidden = false
   proof.dataset.proof = 'checking'
   proof.textContent = 'Checking the signature locally…'
@@ -15,6 +61,7 @@ async function checkSample(text, selected) {
   try { result = await Archive.check(text) } catch { /* offline or older browser */ }
   // A slow check must never label the other QR after the selection changes.
   if (selected !== version) return
+  refreshReplay(text, result)
   proof.dataset.proof = result
   proof.textContent = {
     valid: 'Browser check · Valid Ed25519 signature',
