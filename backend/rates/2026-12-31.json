@@ -1,0 +1,11 @@
+{
+  "asset": "solana",
+  "source": "CoinGecko",
+  "day": "2026-12-31",
+  "observedAt": 1798675200,
+  "prices": {
+    "USD": "60.37091687165078",
+    "VND": "1566245.3240037847"
+  },
+  "endpoint": "history"
+}
